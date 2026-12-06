@@ -137,7 +137,13 @@ canvas.addEventListener('pointerup', e => {
 });
 canvas.addEventListener('pointercancel', () => { drag = null; canvas.classList.remove('dragging'); });
 
-viz.subscribe(() => { if (w) redraw(); });
+// What a click adds, so the mode shows without the form.
+const adds = /** @type {HTMLElement} */ (document.querySelector('#adds'));
+viz.subscribe(values => {
+  adds.dataset.kind = String(values.kind);
+  adds.setAttribute('aria-label', `A click adds a ${values.kind === 'dia' ? 'diamagnetic' : 'paramagnetic'} particle`);
+  if (w) redraw();
+});
 
 particles = start();
 new ResizeObserver(resize).observe(canvas);

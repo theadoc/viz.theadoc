@@ -6,3 +6,6 @@ canvas.over { cursor: grab; }
 canvas.dragging { cursor: grabbing; }
 .scale { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); pointer-events: none; }
 .scale i { width: 64px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--dia), #f7f7f4, var(--para)); box-shadow: 0 0 0 1px #0001; }
+.adds { position: absolute; left: 10px; top: 26px; display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--muted); pointer-events: none; }
+.adds i { width: 12px; height: 12px; border-radius: 50%; background: var(--para); box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--para); }
+.adds[data-kind="dia"] i { background: #fff; box-shadow: 0 0 0 2px var(--dia); }
