@@ -12,7 +12,7 @@ run = "npm run build"
 [tasks.drafts]
 description = "Serve the site in the background and open the drafts viewer"
 run = '''
-npm run dev --silent >/dev/null
+npm run dev --silent -- --background >/dev/null
 echo "Drafts: http://localhost:4321/drafts/ (stop the server with: npx astro dev stop)"
 command -v xdg-open >/dev/null && xdg-open http://localhost:4321/drafts/ >/dev/null 2>&1 || true
 '''
