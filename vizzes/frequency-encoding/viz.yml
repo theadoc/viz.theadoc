@@ -1,0 +1,11 @@
+title: Position becomes pitch
+insight: A field gradient makes each place in the body ring at its own pitch, so the Fourier transform of the signal shows where the tissue is.
+tags: [physics, MRI, Fourier analysis, frequency, frequency encoding, sound]
+params:
+  gradient: { type: number, label: Gradient, min: 0, max: 1, step: 0.05, default: 1 }
+presets:
+  - { label: No gradient, values: { gradient: 0 } }
+  - { label: Weak, values: { gradient: 0.2 } }
+  - { label: Full, values: { gradient: 1 } }
+links:
+  - { to: time-frequency-domain, direction: back, weight: 0.8 }

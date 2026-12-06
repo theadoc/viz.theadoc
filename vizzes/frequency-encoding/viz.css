@@ -1,0 +1,6 @@
+.plots { display: grid; grid-template-rows: 2fr 1fr 1.4fr; gap: 4px; }
+figure { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+figcaption { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+canvas { flex: 1; min-height: 0; width: 100%; border-radius: 4px; background: #f7f8f4; box-shadow: 0 0 0 1px var(--line); }
+#tissue { touch-action: none; cursor: grab; }
+#listen { padding: 0 6px; border: 1px solid #b9c3b5; border-radius: 4px; background: #f6f7f2; font-size: 11px; }

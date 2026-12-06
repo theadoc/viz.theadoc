@@ -1,0 +1,13 @@
+title: Charged particle in a magnetic field
+insight: A magnetic field turns a moving charge sideways without speeding it up, so it circles around the field lines while drifting along them.
+tags: [physics, magnetism, magnetic field, Lorentz force, charged particles]
+libraries: [three]
+params:
+  angle: { type: number, label: Launch angle to field, min: 0, max: 90, step: 5, default: 60, unit: ° }
+  charge: { type: choice, label: Charge, default: positive, options: [{ value: positive, label: + }, { value: negative, label: − }] }
+presets:
+  - { label: Along the field, values: { angle: 0 } }
+  - { label: Across the field, values: { angle: 90 } }
+  - { label: In between, values: { angle: 45 } }
+links:
+  - { to: proton-spin, direction: none, weight: 0.3 }

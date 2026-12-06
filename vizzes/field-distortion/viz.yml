@@ -1,0 +1,6 @@
+title: Particles that bend a magnetic field
+insight: Paramagnetic particles pull magnetic field lines into themselves and diamagnetic ones push them aside, which changes the field strength around them.
+tags: [physics, magnetism, magnetic field, magnetic susceptibility, MRI, fMRI, BOLD signal]
+params:
+  kind: { type: choice, label: Click adds, default: para, options: [{ value: para, label: Paramagnetic }, { value: dia, label: Diamagnetic }] }
+  strength: { type: number, label: Susceptibility, min: 0.05, max: 0.8, step: 0.05, default: 0.6 }

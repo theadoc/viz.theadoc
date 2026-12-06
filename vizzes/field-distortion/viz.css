@@ -1,0 +1,8 @@
+:root { --para: #c2410c; --dia: #1d6fb8; }
+body { padding: 0; }
+.stage { position: relative; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+canvas.over { cursor: grab; }
+canvas.dragging { cursor: grabbing; }
+.scale { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); pointer-events: none; }
+.scale i { width: 64px; height: 7px; border-radius: 4px; background: linear-gradient(90deg, var(--dia), #f7f7f4, var(--para)); box-shadow: 0 0 0 1px #0001; }
