@@ -41,3 +41,6 @@ export function useValues(id: string) {
   const store = useStore();
   return useSyncExternalStore(listener => store.subscribe(id, listener), () => store.get(id));
 }
+
+/** False while the graph is laid out; frames wait for it before deciding what is on screen. */
+export const PlacedContext = createContext(true);

@@ -1,0 +1,12 @@
+body { padding: 0; }
+#dipoles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #102f35; color: #f2faf7; }
+#dipoles figure { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 6px 4px 2px; }
+#dipoles figure + figure { border-left: 1px solid #3c595d; }
+#dipoles figcaption { text-align: center; font-size: 13px; }
+#dipoles svg { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: crosshair; }
+#dipoles svg:focus-visible { outline: 2px solid #ffd080; outline-offset: -2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-aspect-ratio: 1/1) {
+  #dipoles { grid-template-columns: none; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  #dipoles figure + figure { border-left: 0; border-top: 1px solid #3c595d; }
+}

@@ -9,7 +9,7 @@ import { QuestionNode, type QuestionFlowNode } from './nodes/QuestionNode.tsx';
 import { VizNode, type VizFlowNode } from './nodes/VizNode.tsx';
 import { toQuery } from './params.ts';
 import { replaceRoute, type Route } from './route.ts';
-import { useStore } from './store.ts';
+import { PlacedContext, useStore } from './store.ts';
 
 const nodeTypes = { viz: VizNode, question: QuestionNode };
 type FlowNode = VizFlowNode | QuestionFlowNode;
@@ -104,6 +104,7 @@ export function Graph({ graph, route }: { graph: GraphData; route: Route }) {
   };
 
   return (
+    <PlacedContext value={placed}>
     <ReactFlow
       nodes={shown}
       edges={edges}
@@ -141,5 +142,6 @@ export function Graph({ graph, route }: { graph: GraphData; route: Route }) {
         </label>
       </Panel>
     </ReactFlow>
+    </PlacedContext>
   );
 }

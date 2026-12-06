@@ -1,8 +1,9 @@
 // A viz in a sandboxed frame. It gets an opaque origin, so a viz, hand-written
 // or generated, cannot reach the host. See doc/frame.md.
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import type { VizNode } from './graph.ts';
 import { toQuery, type Values } from './params.ts';
+import { PlacedContext } from './store.ts';
 
 type Props = {
   viz: VizNode;
@@ -15,6 +16,7 @@ type Props = {
 export function VizFrame({ viz, values, onSet, lazy = false }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const placed = useContext(PlacedContext);
   const [src, setSrc] = useState<string>();
   const [visible, setVisible] = useState(!lazy);
   const [failed, setFailed] = useState<string>();
@@ -31,11 +33,11 @@ export function VizFrame({ viz, values, onSet, lazy = false }: Props) {
 
   useEffect(() => {
     const element = box.current;
-    if (!lazy || !element) return;
+    if (!lazy || !element || !placed) return;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(element);
     return () => observer.disconnect();
-  }, [lazy]);
+  }, [lazy, placed]);
 
   useEffect(() => {
     const receive = (event: MessageEvent) => {

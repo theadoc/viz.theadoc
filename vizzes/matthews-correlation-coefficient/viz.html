@@ -1,0 +1,21 @@
+<div class="layout fill">
+  <table aria-label="Confusion matrix">
+    <thead><tr><td></td><th scope="col">Predicted +</th><th scope="col">Predicted −</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Actual +</th><td class="right"><i></i><span id="tp"></span></td><td class="wrong"><i></i><span id="fn"></span></td></tr>
+      <tr><th scope="row">Actual −</th><td class="wrong"><i></i><span id="fp"></span></td><td class="right"><i></i><span id="tn"></span></td></tr>
+    </tbody>
+  </table>
+  <div class="scales">
+    <div class="scale">
+      <div class="name">Accuracy <b id="accuracy"></b></div>
+      <div class="track accuracy"><span class="marker" id="accuracy-marker"></span></div>
+      <div class="ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <div class="scale">
+      <div class="name">MCC <b id="mcc"></b></div>
+      <div class="track mcc"><span class="marker" id="mcc-marker"></span></div>
+      <div class="ticks"><span>−1</span><span>0</span><span>+1</span></div>
+    </div>
+  </div>
+</div>

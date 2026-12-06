@@ -1,0 +1,13 @@
+title: Matthews correlation coefficient
+insight: Accuracy can stay high while a classifier misses every positive case, but the Matthews correlation coefficient falls to zero.
+tags: [statistics, classification]
+params:
+  tp: { type: number, label: True positives, min: 0, max: 100, step: 1, default: 45 }
+  fn: { type: number, label: False negatives, min: 0, max: 100, step: 1, default: 5 }
+  fp: { type: number, label: False positives, min: 0, max: 100, step: 1, default: 5 }
+  tn: { type: number, label: True negatives, min: 0, max: 100, step: 1, default: 45 }
+presets:
+  - { label: Balanced, values: { tp: 45, fn: 5, fp: 5, tn: 45 } }
+  - { label: Rare positives, values: { tp: 0, fn: 5, fp: 5, tn: 90 } }
+  - { label: All flipped, values: { tp: 0, fn: 50, fp: 50, tn: 0 } }
+  - { label: Always negative, values: { tp: 0, fn: 10, fp: 0, tn: 90 } }

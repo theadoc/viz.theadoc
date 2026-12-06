@@ -1,0 +1,20 @@
+title: Time and frequency domain
+insight: A signal over time and its spectrum of frequencies are two views of the same sum of sine waves.
+tags: [signal processing, Fourier analysis, waves, frequency]
+libraries: [three]
+params:
+  view: { type: choice, label: Look from, default: perspective, options: [{ value: perspective, label: 3D }, { value: time, label: Time }, { value: frequency, label: Frequency }] }
+  sum: { type: toggle, label: Show the sum, default: true }
+  amplitude1: { type: number, label: Amplitude, min: 0, max: 1.5, step: 0.05, default: 1, group: Wave 1 }
+  frequency1: { type: number, label: Frequency, min: 0.5, max: 6, step: 0.5, default: 1, unit: Hz, group: Wave 1 }
+  phase1: { type: number, label: Phase, min: -180, max: 180, step: 15, default: 0, unit: °, group: Wave 1 }
+  amplitude2: { type: number, label: Amplitude, min: 0, max: 1.5, step: 0.05, default: 0.35, group: Wave 2 }
+  frequency2: { type: number, label: Frequency, min: 0.5, max: 6, step: 0.5, default: 3, unit: Hz, group: Wave 2 }
+  phase2: { type: number, label: Phase, min: -180, max: 180, step: 15, default: 0, unit: °, group: Wave 2 }
+  amplitude3: { type: number, label: Amplitude, min: 0, max: 1.5, step: 0.05, default: 0.2, group: Wave 3 }
+  frequency3: { type: number, label: Frequency, min: 0.5, max: 6, step: 0.5, default: 5, unit: Hz, group: Wave 3 }
+  phase3: { type: number, label: Phase, min: -180, max: 180, step: 15, default: 0, unit: °, group: Wave 3 }
+presets:
+  - { label: Square-ish, values: { amplitude1: 1, frequency1: 1, phase1: 0, amplitude2: 0.35, frequency2: 3, phase2: 0, amplitude3: 0.2, frequency3: 5, phase3: 0 } }
+  - { label: Beat, values: { amplitude1: 1, frequency1: 4, phase1: 0, amplitude2: 1, frequency2: 4.5, phase2: 0, amplitude3: 0 } }
+  - { label: Cancel out, values: { amplitude1: 1, frequency1: 2, phase1: 0, amplitude2: 1, frequency2: 2, phase2: 180, amplitude3: 0 } }
