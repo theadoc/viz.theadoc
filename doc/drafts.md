@@ -52,10 +52,11 @@ Each attempt is a folder, `drafts/<run>_<id>_<attempt>/`. It holds the viz files
 
 `/drafts/` exists only under `astro dev`: `astro.config.mjs` adds the route and `scripts/drafts-server.mjs` serves its data. It is never built into the site.
 
-- **The list.** Every draft (one brief in one run) is a card, newest first. A card shows a live thumbnail of its best attempt and a tier badge per attempt. You can filter by model, best tier and review. The list refreshes every 5 s, so drafts appear while a run goes on.
+- **The list.** Active drafts (one brief in one run) appear as cards, newest first. A card shows a live thumbnail of its best attempt and a tier badge per attempt. You can filter by model, best tier and review. The list refreshes every 5 s, so drafts appear while a run goes on.
 - **A draft, at `/drafts/#<run>_<id>`.**
   - The best attempt shows in the same component as `/v/<id>/`, with its form and presets. Tabs switch to the other attempts.
   - A bench draft sits beside its original.
   - Below it are the checks' problems, the tokens and the files. Files a repair changed are marked, and the model's raw reply is there too.
 - **Review.** "Does it show the insight?" takes *shows it*, *partly* or *does not*, and a note. Reviews go to `drafts/reviews.jsonl`, and the latest one per draft counts. The checks cannot judge this; the reviews are the start of the usefulness rubric in doc/roadmap.md.
 - **Promote.** Copies the shown attempt's `viz.*` into `vizzes/<id>/` and writes the catalog. The dev server rebuilds it at once, so `/v/<id>/` works. From there it is an ordinary viz: fix what the checks or your review found, link it from its questions, run `npm run check`, and commit. Promoting refuses an id that exists.
+- **Archive.** Open a draft and choose **Archive draft** to hide it and all its attempts from the viewer. The archive is recorded in `drafts/archives.jsonl`. Attempt folders, run records, and reviews stay in place for analysis.

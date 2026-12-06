@@ -109,7 +109,7 @@ function DraftList() {
       </div>
       {error && <p className="m-0 text-sm text-error">{error}</p>}
       {drafts && !drafts.length && (
-        <p className="m-0 text-sm text-muted">No drafts yet. Run <code>{command}</code>, or <code>mise run bench -- mse</code>.</p>
+        <p className="m-0 text-sm text-muted">No active drafts. Run <code>{command}</code>, or <code>mise run bench -- mse</code>.</p>
       )}
       {drafts && drafts.length > 0 && <p className="m-0 text-xs text-muted">{shown.length} of {drafts.length} drafts. {
         tiers.map(name => `${name} ${shown.filter(draft => draft.tier === name).length}`).join(' · ')}</p>}
@@ -146,6 +146,8 @@ function DraftView({ draftKey }: { draftKey: string }) {
   const [draft, setDraft] = useState<Detail>();
   const [error, setError] = useState<string>();
   const [folder, setFolder] = useState<string>();
+  const [archiving, setArchiving] = useState(false);
+  const [archiveError, setArchiveError] = useState<string>();
   useEffect(() => {
     api<Detail>(`draft?key=${encodeURIComponent(draftKey)}`).then(data => { setDraft(data); setFolder(data.best); }, e => setError(e.message));
   }, [draftKey]);
@@ -153,9 +155,27 @@ function DraftView({ draftKey }: { draftKey: string }) {
   if (!draft) return <Back />;
   const attempt = draft.attempts.find(candidate => candidate.folder === folder) ?? draft.attempts[0];
   const live = attempt.viz && attempt.built;
+  const archive = async () => {
+    setArchiving(true);
+    setArchiveError(undefined);
+    try {
+      await api('archive', { method: 'POST', body: { key: draftKey } });
+      location.replace('#');
+    } catch (error) {
+      setArchiveError(error instanceof Error ? error.message : String(error));
+      setArchiving(false);
+    }
+  };
   return (
     <>
-      <Back />
+      <div className="flex items-center justify-between gap-2">
+        <Back />
+        <button type="button" onClick={archive} disabled={archiving}
+          className="rounded border border-line bg-surface px-2 py-1 text-sm disabled:opacity-40">
+          {archiving ? 'Archiving…' : 'Archive draft'}
+        </button>
+      </div>
+      {archiveError && <p role="alert" className="m-0 text-sm text-error">{archiveError}</p>}
       <div className="grid gap-1">
         <h1 className="m-0 text-2xl font-semibold">{draft.title}</h1>
         <p className="m-0 text-muted">{draft.insight}</p>

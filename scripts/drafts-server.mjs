@@ -1,9 +1,10 @@
 // The data behind the drafts viewer at /drafts/, served by `astro dev` only
 // (astro.config.mjs). It reads what scripts/generate.mjs left in drafts/:
-//   GET  /__drafts/api/list                  every draft (one brief in one run), newest first
+//   GET  /__drafts/api/list                  active drafts (one brief in one run), newest first
 //   GET  /__drafts/api/draft?key=<run>_<id>  one draft's attempts, files and checks, and the viz it may replace
 //   GET  /__drafts/frames/<folder>/frame.html an attempt's built frame
 //   POST /__drafts/api/review {key, folder, verdict, note}  appends to drafts/reviews.jsonl
+//   POST /__drafts/api/archive {key}         hides a draft via drafts/archives.jsonl
 //   POST /__drafts/api/promote {folder}      copies an attempt's viz.* into vizzes/<id>/, then writes the catalog
 import { existsSync } from 'node:fs';
 import { appendFile, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -26,13 +27,15 @@ async function lines(name) {
   return text.split('\n').filter(Boolean).flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } });
 }
 
-/** Attempts grouped by draft, oldest attempt first. */
-async function draftsByKey() {
+/** Active attempts grouped by draft, oldest attempt first. */
+async function activeDrafts() {
+  const archived = new Set((await lines('archives.jsonl')).map(entry => entry.key));
   /** @type {Map<string, Attempt[]>} */
   const byKey = new Map();
   for (const attempt of /** @type {Attempt[]} */ (await lines('runs.jsonl'))) {
     attempt.folder ??= `${attempt.runId}_${attempt.id}_${attempt.attempt}`;
     const key = `${attempt.runId}_${attempt.id}`;
+    if (archived.has(key)) continue;
     byKey.set(key, [...byKey.get(key) ?? [], attempt]);
   }
   // Runs from before the brief was logged: take it from the draft's viz.yml.
@@ -60,7 +63,7 @@ const best = attempts => attempts.reduce((a, b) => tiers.indexOf(b.tier) >= tier
 
 async function list() {
   const reviewed = await reviews();
-  const byKey = await draftsByKey();
+  const byKey = await activeDrafts();
   return [...byKey].map(([key, attempts]) => {
     const first = attempts[0];
     return {
@@ -77,7 +80,7 @@ async function list() {
 
 /** @param {string} key */
 async function draft(key) {
-  const attempts = (await draftsByKey()).get(key);
+  const attempts = (await activeDrafts()).get(key);
   if (!attempts) return;
   const { nodes } = await loadContent();
   const first = attempts[0];
@@ -167,6 +170,15 @@ export function draftsMiddleware() {
         const review = { key, folder: String(folder ?? ''), verdict, note: String(note ?? '').slice(0, 2000), at: new Date().toISOString() };
         await appendFile(new URL('reviews.jsonl', drafts), JSON.stringify(review) + '\n');
         json(200, review);
+      } else if (url.pathname === '/__drafts/api/archive' && request.method === 'POST') {
+        const { key } = await body(request);
+        if (typeof key !== 'string' || !key) return json(400, { error: 'A draft key is required.' });
+        if (!(await activeDrafts()).has(key)) {
+          const archived = (await lines('archives.jsonl')).some(entry => entry.key === key);
+          return archived ? json(200, { key }) : json(404, { error: 'No such draft.' });
+        }
+        await appendFile(new URL('archives.jsonl', drafts), JSON.stringify({ key, at: new Date().toISOString() }) + '\n');
+        json(200, { key });
       } else if (url.pathname === '/__drafts/api/promote' && request.method === 'POST') {
         json(200, await promote(String((await body(request)).folder ?? '')));
       } else {
