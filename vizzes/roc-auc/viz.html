@@ -1,0 +1,21 @@
+<div class="layout fill">
+  <svg viewBox="0 0 380 328" role="img" aria-label="ROC curve of an example classifier, with the rates at the chosen threshold">
+    <path class="grid" d="M64 20H352 M64 84H352 M64 148H352 M64 212H352 M64 276H352 M64 20V276 M136 20V276 M208 20V276 M280 20V276 M352 20V276"/>
+    <path id="roc-area"/>
+    <path class="diagonal" d="M64 276L352 20"/>
+    <path id="roc-curve"/>
+    <circle id="operating-point" r="6"/>
+    <g class="y-tick"><text x="56" y="20">100%</text><text x="56" y="148">50%</text><text x="56" y="276">0%</text></g>
+    <g class="x-tick"><text x="64" y="295">0%</text><text x="208" y="295">50%</text><text x="352" y="295">100%</text></g>
+    <text class="axis-label" x="208" y="318">False positive rate</text>
+    <text class="axis-label" transform="translate(17 148) rotate(-90)">True positive rate</text>
+  </svg>
+  <svg viewBox="0 0 160 328" role="img" aria-label="Scores of positive and negative cases, and the threshold">
+    <text class="axis-label" x="45" y="14">Positive</text>
+    <text class="axis-label" x="115" y="14">Negative</text>
+    <g id="scores"></g>
+    <line id="threshold" x1="8" x2="152"/>
+    <text id="threshold-label" x="152" text-anchor="end"></text>
+  </svg>
+</div>
+<p class="readout"><span>AUC <b id="auc"></b></span><span>True positives <b id="tpr"></b></span><span>False positives <b id="fpr"></b></span></p>

@@ -1,0 +1,5 @@
+title: Bézier curve
+insight: A point on a Bézier curve comes from interpolating between the control points again and again at the same fraction t.
+tags: [geometry, curves, computer graphics]
+params:
+  t: { type: number, label: t, min: 0, max: 1, step: 0.01, default: 0.35 }

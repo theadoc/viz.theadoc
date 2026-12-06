@@ -3,39 +3,36 @@ import { edgesOf, filterEdges, neighbourhood, problems, type GraphNode } from '.
 
 const question = (id: string, links: GraphNode['links'] = []): GraphNode => ({ kind: 'question', id, title: `${id}?`, tags: [], links });
 
-test('a prerequisite points from the prerequisite to what builds on it', () => {
-  expect(edgesOf([question('a', [{ to: 'b', type: 'prerequisite' }]), question('b')]))
-    .toEqual([{ id: 'prerequisite:b:a', source: 'b', target: 'a', type: 'prerequisite', weight: 1 }]);
+test('an arrow points forward by default, and back turns it around', () => {
+  expect(edgesOf([question('a', [{ to: 'b' }]), question('b')]))
+    .toEqual([{ id: 'a->b', source: 'a', target: 'b', weight: 1, arrows: 'forward' }]);
+  expect(edgesOf([question('a', [{ to: 'b', direction: 'back', weight: 0.4 }]), question('b')]))
+    .toEqual([{ id: 'b->a', source: 'b', target: 'a', weight: 0.4, arrows: 'forward' }]);
 });
 
-test('a see-also pair is one edge with the larger weight', () => {
-  const edges = edgesOf([
-    question('a', [{ to: 'b', type: 'see-also', weight: 0.3 }]),
-    question('b', [{ to: 'a', type: 'see-also', weight: 0.8 }]),
-  ]);
-  expect(edges).toEqual([{ id: 'see-also:a:b', source: 'a', target: 'b', type: 'see-also', weight: 0.8 }]);
+test('links between the same pair merge into one edge', () => {
+  const opposite = edgesOf([question('a', [{ to: 'b', weight: 0.3 }]), question('b', [{ to: 'a', weight: 0.8 }])]);
+  expect(opposite).toEqual([{ id: 'a--b', source: 'a', target: 'b', weight: 0.8, arrows: 'both' }]);
+  const same = edgesOf([question('a', [{ to: 'b' }]), question('b', [{ to: 'a', direction: 'back', weight: 0.5 }])]);
+  expect(same).toEqual([{ id: 'a->b', source: 'a', target: 'b', weight: 1, arrows: 'forward' }]);
+  const line = edgesOf([question('a', [{ to: 'b', direction: 'none' }]), question('b', [{ to: 'a', weight: 0.2 }])]);
+  expect(line).toEqual([{ id: 'b->a', source: 'b', target: 'a', weight: 1, arrows: 'forward' }]);
 });
 
-test('problems finds unknown targets, self links, duplicates and cycles', () => {
-  expect(problems([question('a', [{ to: 'x', type: 'see-also' }])])).toEqual(['a: links to unknown node x.']);
-  expect(problems([question('a', [{ to: 'a', type: 'see-also' }])])).toContain('a: links to itself.');
-  expect(problems([question('a', [{ to: 'b', type: 'see-also' }, { to: 'b', type: 'see-also' }]), question('b')]))
-    .toEqual(['a: declares the see-also link to b twice.']);
-  const cyclic = problems([
-    question('a', [{ to: 'b', type: 'prerequisite' }]),
-    question('b', [{ to: 'c', type: 'prerequisite' }]),
-    question('c', [{ to: 'a', type: 'prerequisite' }]),
-  ]);
-  expect(cyclic).toHaveLength(1);
-  expect(cyclic[0]).toMatch(/cycle/);
+test('problems finds unknown targets, self links and duplicates, and allows cycles', () => {
+  expect(problems([question('a', [{ to: 'x' }])])).toEqual(['a: links to unknown node x.']);
+  expect(problems([question('a', [{ to: 'a' }])])).toContain('a: links to itself.');
+  expect(problems([question('a', [{ to: 'b' }, { to: 'b', direction: 'none' }]), question('b')]))
+    .toEqual(['a: links to b twice.']);
+  expect(problems([question('a', [{ to: 'b' }]), question('b', [{ to: 'c' }]), question('c', [{ to: 'a' }])])).toEqual([]);
 });
 
 test('filters and neighbourhoods', () => {
   const edges = edgesOf([
-    question('a', [{ to: 'b', type: 'prerequisite', weight: 0.9 }, { to: 'c', type: 'see-also', weight: 0.2 }]),
+    question('a', [{ to: 'b', weight: 0.9 }, { to: 'c', direction: 'none', weight: 0.2 }]),
     question('b'), question('c'), question('d'),
   ]);
-  expect(filterEdges(edges, { types: new Set(['prerequisite', 'see-also']), minWeight: 0.5 })).toHaveLength(1);
-  expect(filterEdges(edges, { types: new Set(['see-also']), minWeight: 0 })).toHaveLength(1);
+  expect(filterEdges(edges, { minWeight: 0.5, plainLines: true })).toHaveLength(1);
+  expect(filterEdges(edges, { minWeight: 0, plainLines: false })).toHaveLength(1);
   expect([...neighbourhood(edges, 'a')].sort()).toEqual(['a', 'b', 'c']);
 });

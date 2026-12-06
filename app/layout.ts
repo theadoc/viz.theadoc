@@ -1,5 +1,5 @@
-// Places nodes in layers along prerequisite edges: foundations on the left,
-// what builds on them to the right. See-also edges do not move anything.
+// Places nodes in layers along one-way arrows: what helps on the left, what it
+// helps with to the right. Two-way arrows and plain lines do not move anything.
 // Everything else about the graph is independent of this, so a different
 // layout can replace it.
 import ELK from 'elkjs/lib/elk.bundled.js';
@@ -23,7 +23,7 @@ export async function layout(boxes: Box[], edges: GraphEdge[]) {
     },
     children: boxes.map(box => ({ ...box })),
     edges: edges
-      .filter(edge => edge.type === 'prerequisite' && ids.has(edge.source) && ids.has(edge.target))
+      .filter(edge => edge.arrows === 'forward' && ids.has(edge.source) && ids.has(edge.target))
       .map(edge => ({ id: edge.id, sources: [edge.source], targets: [edge.target] })),
   });
   return new Map((result.children ?? []).map(child => [child.id, { x: child.x ?? 0, y: child.y ?? 0 }]));

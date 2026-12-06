@@ -1,0 +1,9 @@
+title: Eigenvectors on a rubber sheet
+insight: An eigenvector is a direction that a stretch only lengthens or shortens, without turning it.
+tags: [linear algebra, matrices, eigenvectors, eigenvalues]
+params:
+  stretch: { type: number, label: Stretch, min: 0, max: 100, step: 1, default: 85, unit: '%' }
+  angle: { type: number, label: Arrow angle, min: 0, max: 180, step: 1, default: 80, unit: ° }
+presets:
+  - { label: First eigenvector, values: { angle: 30 } }
+  - { label: Second eigenvector, values: { angle: 120 } }

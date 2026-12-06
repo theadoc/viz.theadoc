@@ -1,0 +1,4 @@
+.key::before { content: ''; display: inline-block; width: 1.5rem; border-top: 2px dashed #364842; vertical-align: middle; margin-right: .35rem; }
+.key.arrow::before { border-top: 3px solid #a93816; }
+#after { fill: #a93816; stroke: #a93816; }
+#after.eigen { fill: var(--accent); stroke: var(--accent); }

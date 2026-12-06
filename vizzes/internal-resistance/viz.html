@@ -1,0 +1,16 @@
+<div id="formula"></div>
+<svg class="fill" viewBox="0 0 440 224" role="img" aria-label="Terminal voltage against current: a line falling from 6 V, with the chosen current marked">
+  <path class="grid" d="M56 24H416 M56 74H416 M56 124H416 M176 24V174 M296 24V174 M416 24V174"/>
+  <path class="axes" d="M56 17V174H422"/>
+  <g text-anchor="end" dominant-baseline="middle"><text x="46" y="24">6</text><text x="46" y="74">4</text><text x="46" y="124">2</text><text x="46" y="174">0</text></g>
+  <g text-anchor="middle">
+    <text x="56" y="194">0</text><text x="176" y="194">1</text><text x="296" y="194">2</text><text x="416" y="194">3</text>
+    <text x="236" y="217">Current I (A)</text>
+    <text transform="translate(18 99) rotate(-90)">Terminal voltage V (V)</text>
+  </g>
+  <path id="drop" class="drop"/>
+  <path id="guides" class="guides"/>
+  <path id="voltage-line" class="voltage-line"/>
+  <circle id="operating-point" r="5"/>
+</svg>
+<p class="readout"><span>drop <b id="drop-value"></b></span><span>terminal <b id="terminal"></b></span></p>

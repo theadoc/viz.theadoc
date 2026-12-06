@@ -1,0 +1,11 @@
+#formula { text-align: center; font-size: 15px; }
+svg { font-size: 13px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+svg path { fill: none; }
+.grid { stroke: var(--line); }
+.axes, .guides { stroke: #647391; }
+.guides { stroke-dasharray: 4 4; }
+.drop { stroke: var(--warm); stroke-width: 3; }
+.voltage-line { stroke: var(--cool); stroke-width: 2.5; }
+#operating-point { fill: var(--cool); stroke: white; stroke-width: 1.5; }
+#terminal { color: var(--cool); }
+#drop-value { color: var(--warm); }

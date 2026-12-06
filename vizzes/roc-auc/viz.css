@@ -1,0 +1,18 @@
+.layout { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 6px; }
+.layout svg { width: 100%; height: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+path { vector-effect: non-scaling-stroke; }
+.grid { fill: none; stroke: var(--line); }
+.diagonal { fill: none; stroke: #8a948a; stroke-dasharray: 5 4; }
+#roc-area { fill: var(--tint); }
+#roc-curve { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+#operating-point { fill: var(--accent); stroke: white; stroke-width: 2; }
+text { fill: var(--muted); }
+.x-tick, .axis-label { text-anchor: middle; }
+.y-tick { text-anchor: end; dominant-baseline: middle; }
+.axis-label { font-size: 13px; font-weight: 600; fill: var(--ink); }
+.score { stroke: #fff; stroke-width: 1.5; }
+.score.positive { fill: var(--accent); }
+.score.negative { fill: var(--warm); }
+.score.below { opacity: .3; }
+#threshold { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 3; }
+#threshold-label { font-size: 11px; fill: var(--ink); }

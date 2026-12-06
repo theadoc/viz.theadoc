@@ -1,0 +1,7 @@
+title: Area under the ROC curve
+insight: Each decision threshold trades true positives against false positives, and the area under the ROC curve sums up all of those trade-offs.
+tags: [statistics, classification]
+params:
+  threshold: { type: number, label: Decision threshold, min: 0, max: 100, step: 1, default: 50 }
+links:
+  - { to: matthews-correlation-coefficient, direction: none, weight: 0.6 }

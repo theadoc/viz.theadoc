@@ -1,0 +1,17 @@
+:root { --curve: #3947a5; --area: #ccd5ff; --rectangle: #00736a; }
+svg { color: var(--muted); font-size: 15px; }
+svg text { fill: currentColor; }
+svg path { vector-effect: non-scaling-stroke; }
+.grid { fill: none; stroke: var(--line); }
+.axis { fill: none; stroke: #67758d; }
+.y-ticks { text-anchor: end; dominant-baseline: middle; }
+.x-ticks { text-anchor: middle; }
+.axis-label { font-style: italic; }
+.curve-label { fill: var(--curve); font-weight: 650; }
+#area { fill: var(--area); }
+#rectangles { fill: #e6f7f7; fill-opacity: .7; stroke: var(--rectangle); }
+#curve { fill: none; stroke: var(--curve); stroke-width: 2.5; }
+#endpoint { fill: var(--curve); stroke: #fff; stroke-width: 1.5; }
+.key::before { display: inline-block; width: .7rem; height: .7rem; margin-right: .35rem; border-radius: 2px; content: ""; vertical-align: -1px; }
+.exact::before { background: var(--area); }
+.estimate::before { border: 1px solid var(--rectangle); background: #e6f7f7; }

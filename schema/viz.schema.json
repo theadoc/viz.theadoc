@@ -5,94 +5,255 @@
   "description": "vizzes/<id>/viz.yml: one visualization with one insight. See doc/params.md and doc/graph.md.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["title", "insight"],
+  "required": [
+    "title",
+    "insight"
+  ],
   "properties": {
-    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
     "insight": {
       "description": "The one sentence a learner should come away seeing.",
-      "type": "string", "minLength": 10, "maxLength": 160
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 160
     },
-    "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
-    "libraries": { "type": "array", "items": { "enum": ["three", "katex"] }, "uniqueItems": true },
-    "params": { "type": "object", "additionalProperties": { "$ref": "#/$defs/param" } },
-    "presets": { "type": "array", "items": { "$ref": "#/$defs/preset" } },
-    "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "libraries": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "three",
+          "katex"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/param"
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/preset"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    }
   },
   "$defs": {
-    "label": { "type": "string", "minLength": 1, "maxLength": 40 },
-    "group": { "description": "Parameters with the same group share a fieldset.", "type": "string", "minLength": 1 },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "group": {
+      "description": "Parameters with the same group share a fieldset.",
+      "type": "string",
+      "minLength": 1
+    },
     "param": {
       "type": "object",
-      "required": ["type"],
-      "properties": { "type": { "enum": ["number", "choice", "toggle"] } },
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "number",
+            "choice",
+            "toggle"
+          ]
+        }
+      },
       "oneOf": [
-        { "$ref": "#/$defs/number" },
-        { "$ref": "#/$defs/choice" },
-        { "$ref": "#/$defs/toggle" }
+        {
+          "$ref": "#/$defs/number"
+        },
+        {
+          "$ref": "#/$defs/choice"
+        },
+        {
+          "$ref": "#/$defs/toggle"
+        }
       ]
     },
     "number": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "label", "min", "max", "step", "default"],
+      "required": [
+        "type",
+        "label",
+        "min",
+        "max",
+        "step",
+        "default"
+      ],
       "properties": {
-        "type": { "const": "number" },
-        "label": { "$ref": "#/$defs/label" },
-        "min": { "type": "number" },
-        "max": { "type": "number" },
-        "step": { "type": "number", "exclusiveMinimum": 0 },
-        "default": { "type": "number" },
-        "unit": { "type": "string", "minLength": 1, "maxLength": 8 },
-        "group": { "$ref": "#/$defs/group" }
+        "type": {
+          "const": "number"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "default": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8
+        },
+        "group": {
+          "$ref": "#/$defs/group"
+        }
       }
     },
     "choice": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "label", "options", "default"],
+      "required": [
+        "type",
+        "label",
+        "options",
+        "default"
+      ],
       "properties": {
-        "type": { "const": "choice" },
-        "label": { "$ref": "#/$defs/label" },
+        "type": {
+          "const": "choice"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
         "options": {
-          "type": "array", "minItems": 2,
+          "type": "array",
+          "minItems": 2,
           "items": {
-            "type": "object", "additionalProperties": false, "required": ["value", "label"],
-            "properties": { "value": { "type": "string", "minLength": 1 }, "label": { "$ref": "#/$defs/label" } }
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "$ref": "#/$defs/label"
+              }
+            }
           }
         },
-        "default": { "type": "string" },
-        "group": { "$ref": "#/$defs/group" }
+        "default": {
+          "type": "string"
+        },
+        "group": {
+          "$ref": "#/$defs/group"
+        }
       }
     },
     "toggle": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "label", "default"],
+      "required": [
+        "type",
+        "label",
+        "default"
+      ],
       "properties": {
-        "type": { "const": "toggle" },
-        "label": { "$ref": "#/$defs/label" },
-        "default": { "type": "boolean" },
-        "group": { "$ref": "#/$defs/group" }
+        "type": {
+          "const": "toggle"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "default": {
+          "type": "boolean"
+        },
+        "group": {
+          "$ref": "#/$defs/group"
+        }
       }
     },
     "preset": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "values"],
+      "required": [
+        "label",
+        "values"
+      ],
       "properties": {
-        "label": { "$ref": "#/$defs/label" },
-        "values": { "type": "object", "minProperties": 1, "additionalProperties": { "type": ["number", "string", "boolean"] } }
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "values": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          }
+        }
       }
     },
     "link": {
-      "description": "An edge from this node. For prerequisite, `to` is a prerequisite of this node.",
+      "description": "A weighted line from this node. An arrow A → B reads \"understanding A helps with B\".",
       "type": "object",
       "additionalProperties": false,
-      "required": ["to", "type"],
+      "required": [
+        "to"
+      ],
       "properties": {
-        "to": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-        "type": { "enum": ["prerequisite", "see-also"] },
-        "weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "weight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "direction": {
+          "description": "forward: this node → to (default); back: to → this node; both; none: a plain line.",
+          "enum": [
+            "forward",
+            "back",
+            "both",
+            "none"
+          ]
+        }
       }
     }
   }
