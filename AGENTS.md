@@ -25,6 +25,8 @@ doc/contract.md holds the rules for a viz, its files and its API. Read it before
 4. `npm run check && npm run build && npm run smoke -- <id>`.
 5. Link it from the questions and vizzes that build on it, then `npm run catalog`.
 
+To generate vizzes with a local model, see `npm run generate` in README.md.
+
 ## Checks
 
 - `npm run check`: content schemas, parameter declarations and links; the catalog is current; TypeScript.

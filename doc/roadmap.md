@@ -1,6 +1,6 @@
 # Roadmap: generated vizzes
 
-The next big step is agentic generation: a learner or an agent asks for a viz, and it joins the graph, reached over MCP as schule.theadoc is. Nothing below is built yet. This note keeps what theadoc's view generation learned, and what to set up, for when that work starts.
+The next big step is agentic generation: a learner or an agent asks for a viz, and it joins the graph, reached over MCP as schule.theadoc is. This note keeps what theadoc's view generation learned, what is built here, and what to set up.
 
 Sources, as of 2026-12-06: `../theadoc/doc/internal/view-generation.md` and `view-generation-next.md`, and the runner in `../theadoc/scripts/view-generation*.mjs`. Some of these were measured there; others are planned experiments. Each point below says which.
 
@@ -17,6 +17,20 @@ Sources, as of 2026-12-06: `../theadoc/doc/internal/view-generation.md` and `vie
 
   These are the tiers' lower rungs.
 
+## Built here, as of 2026-12-06
+
+- **One contract.** doc/contract.md is the brief for people, Claude, Codex and local models. vizzes/INDEX.md is the generated catalog of what exists, and `npm run check` fails when it is stale. `npm run new` writes a viz that passes every check.
+- **Parameter probe.** `scripts/viz-check.mjs`, shared by `npm run smoke` and the generator, fails a parameter that changes nothing in the picture.
+- **A runner.** `npm run generate` (README.md):
+  - one shot, then repairs that return only the files they change;
+  - fenced blocks named by file;
+  - examples retrieved by word overlap;
+  - tiers broken, starts, passes and typed;
+  - one line per attempt in `drafts/runs.jsonl`.
+- **A benchmark.** `npm run bench`: each existing viz's title and insight as a brief, with the viz left out of its own examples.
+
+Not built: the typing codemod, embeddings in retrieval, arms and a dashboard to compare them, time budgets, and everything under "Planned there" below.
+
 ## Learnings from theadoc
 
 Measured or built there:
@@ -32,7 +46,7 @@ Measured or built there:
 
 Planned there, not yet measured:
 
-- **Interaction probes.** Click and change each control, snapshot the elements that have an id, and report "clicking #next changed nothing". The viz version is cheap: change each declared parameter, compare screenshots, and fail a parameter that changes nothing. It belongs in `smoke.mjs` before any generation exists.
+- **Interaction probes.** Click and change each control, snapshot the elements that have an id, and report "clicking #next changed nothing". The parameter version is built here (above); probing direct manipulation such as drags is not.
 - **Screenshots in repairs.** A vision model may fix faults that text diagnostics never name: overlapping labels, an empty canvas, a plot off screen.
 - **A tool loop instead of one shot plus repairs.** The model gets `write_file`, `read_file`, `check` and `preview(actions)`, as in `../schule.theadoc/src/mcp.rs`, with a contract that teaches testing (`../schule.theadoc/web/contract.md`).
 - **Repairs per block.** A repair returns only the failing block, so it cannot break one that worked.
@@ -46,11 +60,11 @@ theadoc's runner uses this setup:
 - **Models:**
   - `qwen3.5:4b` is the default and fits 8 GB of VRAM.
   - `qwen3.5:9b` is slower and stronger.
-  - `qwen4-q3` needs a budget of about 600 s. Run it alone, since switching models reloads it.
+  - `qwen4-q3` is the default here: about 25 tok/s with thinking off (`~/SCRIPTS/158_qwen4/README.md`). It needs a budget of about 600 s. Run it alone, since switching models reloads it.
   - `qwen4:35b-a3b` has vision but is very slow on that machine.
   - The recipe is in `~/SCRIPTS/158_qwen4/README.md`.
-- **Context length.** Keep `num_ctx` constant: Ollama reloads a model whenever it changes.
-- **Embeddings.** An embedding model such as `embeddinggemma` or `qwen3-embedding` enables semantic retrieval (`VIZINT_EMBED_MODEL`).
+- **Context length.** Keep `num_ctx` constant: Ollama reloads a model whenever it changes. The runner here uses 16384 and raises it only for a prompt that needs more.
+- **Embeddings.** An embedding model such as `embeddinggemma` or `qwen3-embedding` enables semantic retrieval (`VIZINT_EMBED_MODEL`). `qwen3-embedding:0.6b` is installed; the runner here does not use it yet.
 - **Browser.** Local Chrome, or `CHROME_PATH`. This repo's smoke test needs it too, with SwiftShader for WebGL.
 
 ## Open questions for viz.theadoc
