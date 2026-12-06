@@ -1,4 +1,5 @@
 import { watch } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
@@ -28,6 +29,16 @@ function vizzes() {
       for (const folder of ['vizzes', 'questions', 'lib', 'frame']) {
         watch(fileURLToPath(new URL(folder, import.meta.url)), { recursive: true }, rebuild);
       }
+      // Vite learns of new public files from its watcher, which ignores public/, so
+      // a viz added while the server runs would be a 404: serve frames from disk.
+      server.middlewares.use('/frames/', (request, response, next) => {
+        const name = (request.url ?? '').split(/[?#]/)[0].slice(1);
+        if (!/^[a-z0-9-]+\.html$/.test(name)) return next();
+        readFile(new URL(`public/frames/${name}`, import.meta.url)).then(
+          html => response.writeHead(200, { 'content-type': 'text/html' }).end(html),
+          () => next(),
+        );
+      });
     },
   });
 }
