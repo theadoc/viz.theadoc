@@ -1,0 +1,10 @@
+.panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: center; }
+figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+canvas { width: min(100%, calc(100vh - 70px)); aspect-ratio: 1; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+figcaption { font-size: 11px; color: var(--muted); }
+#pad { background: #eceee7; cursor: grab; touch-action: none; }
+#pad:active { cursor: grabbing; }
+#recon { background: #000; }
+.readout { align-items: center; }
+.readout button { padding: 1px 8px; border: 1px solid #b9c3b5; border-radius: 4px; background: #f6f7f2; font-size: 12px; }
+body { justify-content: center; }

@@ -1,0 +1,14 @@
+title: The coil hears one sum
+insight: The receiver coil hears only the sum of all spinning nuclei, so when a gradient twists their angles across the slice, most of them cancel.
+tags: [physics, MRI, spin, gradient, k-space]
+params:
+  kx: { type: number, label: Twist across, min: -8, max: 7, step: 1, default: 1, group: Twist }
+  ky: { type: number, label: Twist up, min: -8, max: 7, step: 1, default: 0, group: Twist }
+  stripes: { type: toggle, label: Show stripes, default: true }
+presets:
+  - { label: No twist, values: { kx: 0, ky: 0 } }
+  - { label: One turn, values: { kx: 1, ky: 0 } }
+  - { label: Fine twist, values: { kx: 5, ky: 3 } }
+links:
+  - { to: proton-spin, direction: back, weight: 0.8 }
+  - { to: kspace-filling, weight: 1 }
