@@ -8,5 +8,5 @@ presets:
   - { label: Small patch, values: { size: 0.5 } }
   - { label: Large patch, values: { size: 4 } }
 links:
-  - { to: kspace-centre-edge, direction: back, weight: 0.8 }
-  - { to: field-distortion, direction: back, weight: 0.5 }
+  - { to: kspace-centre-edge, weight: 0.8 }
+  - { to: field-distortion, weight: 0.5 }

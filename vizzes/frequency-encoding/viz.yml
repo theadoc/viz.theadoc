@@ -8,4 +8,4 @@ presets:
   - { label: Weak, values: { gradient: 0.2 } }
   - { label: Full, values: { gradient: 1 } }
 links:
-  - { to: time-frequency-domain, direction: back, weight: 0.8 }
+  - { to: time-frequency-domain, weight: 0.8 }

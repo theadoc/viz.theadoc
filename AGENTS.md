@@ -2,7 +2,7 @@
 
 ## Core idea
 
-Gain visual intuition for just about anything. A static site that shows a graph of questions ("How does fMRI work?") and visualizations. Each viz shows one insight, a single sentence such as "Paramagnetic particles pull field lines in, diamagnetic ones push them out." Weighted links connect any two nodes: an arrow one way, both ways, or a plain line. An arrow A → B reads "understanding A helps with B".
+Gain visual intuition for just about anything. A static site that shows a graph of questions ("How does fMRI work?") and visualizations. Each viz shows one insight, a single sentence such as "Paramagnetic particles pull field lines in, diamagnetic ones push them out." Weighted links connect any two nodes: an arrow one way, both ways, or a plain line. An arrow A → B reads "A builds on B": a question points to the vizzes that answer it, and a viz to the vizzes it builds on.
 
 ## Structure
 

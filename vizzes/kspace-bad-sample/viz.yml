@@ -9,4 +9,4 @@ presets:
   - { label: Near the centre, values: { kx: 3, ky: 2 } }
   - { label: Far out, values: { kx: 50, ky: -40 } }
 links:
-  - { to: kspace-centre-edge, direction: back, weight: 0.6 }
+  - { to: kspace-centre-edge, weight: 0.6 }

@@ -223,7 +223,7 @@
       }
     },
     "link": {
-      "description": "A weighted line from this node. An arrow A → B reads \"understanding A helps with B\".",
+      "description": "A weighted line from this node. An arrow A → B reads \"A builds on B\".",
       "type": "object",
       "additionalProperties": false,
       "required": [

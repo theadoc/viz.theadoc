@@ -11,4 +11,4 @@ presets:
   - { label: Overlapping, values: { independence: 10 } }
   - { label: Independent, values: { independence: 100 } }
 links:
-  - { to: error-tilt, direction: back, weight: 0.9 }
+  - { to: error-tilt, weight: 0.9 }

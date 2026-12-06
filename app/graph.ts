@@ -8,7 +8,7 @@ export const directions = ['forward', 'back', 'both', 'none'] as const;
 export type Direction = typeof directions[number];
 
 /**
- * As written in a node's file. An arrow A → B reads "understanding A helps with B".
+ * As written in a node's file. An arrow A → B reads "A builds on B".
  * `forward`: this node → `to`; `back`: `to` → this node; `both`; `none`: a plain line.
  */
 export type Link = { to: string; weight?: number; direction?: Direction };

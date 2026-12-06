@@ -1,0 +1,83 @@
+canvas 1200x800
+
+=== A: Page per node + local graph | Every viz/question is a prerendered static page; graph shrinks to a 2-hop neighbourhood
+win 0 0 1200 800 "viz.theadoc.org/v/paramagnetic-field-lines" url
+text 24 52 "viz.theadoc" b
+nav 160 44 400 32 "Topics,Questions,Map"
+input 760 44 300 32 "Search 4,812 vizzes…" search
+text 24 104 "Physics › Magnetism › MRI" sm
+text 24 136 "Paramagnetic particles pull field lines in, diamagnetic ones push them out." h2
+rect 24 180 720 420 "live viz frame (poster image until JS loads)"
+btn 640 560 96 32 "Fullscreen"
+rect 24 616 720 48 "param form: susceptibility ▸ sample ▸"
+text 776 180 "Builds on" h3
+list 776 208 400 120 3 box
+text 776 344 "Helps with" h3
+list 776 372 400 120 3 box
+rect 776 508 400 156 "local graph: this node + 2 hops"
+text 24 696 "Appears in: How does fMRI work? · Why is blood magnetic?" sm
+@b note 860 90 "<h1> = insight, <meta> + og:image\n= poster PNG from smoke run" -> 600 140
+@r note 820 700 "click node → navigate page,\nnot pan canvas" -> 900 600
+@b note 300 740 "plain <a> lists = crawlable link graph" -> 860 300
+
+=== B: Topic atlas, zoom by level | Global map of clusters; zoom reveals subclusters, then nodes. Graph only ever shows ~50 things
+win 0 0 1200 800 "viz.theadoc.org/t/physics/magnetism" url
+text 24 52 "viz.theadoc" b
+input 400 44 400 32 "Search questions & insights…" search
+text 24 100 "All › Physics › Magnetism" sm
+rect 24 124 800 560 dash
+circle 80 170 160 "MRI\n42 vizzes"
+circle 300 150 120 "Ferro-\nmagnetism"
+circle 480 260 200 "Electro-\nmagnets\n61 vizzes"
+circle 140 400 140 "Spin"
+circle 360 470 110 "Fields"
+circle 640 480 120 "Induction"
+line 240 250 300 210
+line 420 220 500 320
+line 220 470 360 520
+line 580 420 680 520
+text 848 124 "Magnetism" h2
+lorem 848 160 320 3
+text 848 232 "Start here" h3
+list 848 260 320 150 3 noavatar
+text 848 428 "Questions" h3
+list 848 456 320 200 4 noavatar
+@r note 300 720 "click blob → zoom into it; URL /t/… changes,\neach level is its own crawlable page" -> 400 600
+@b note 900 700 "clusters: authored topic tags or\ncommunity detection on the link graph" -> 1000 560
+
+=== C: Question trails | Questions are the entry point; a question page is a linear scroll of vizzes ordered by prerequisite
+win 0 0 1200 800 "viz.theadoc.org/q/how-does-fmri-work" url
+text 24 52 "viz.theadoc" b
+input 760 44 300 32 "Ask or search…" search
+rect 24 96 220 680
+text 40 120 "Trail · 7 steps" b
+nav 24 140 220 280 "1 Spin precession,2 Coil sum,3 k-space,4 Gradients,5 BOLD contrast,6 Averaging scans,7 Activation map" v
+text 40 450 "Branch off" sm
+list 40 470 190 140 3 noavatar
+text 280 104 "How does fMRI work?" h1
+text 280 160 "Step 3 — Filling k-space builds the image one frequency at a time." h3
+rect 280 192 600 340 "viz 3 (active, interactive)"
+rect 280 552 600 200 "viz 4 (poster, activates on scroll)" dash
+rect 904 192 272 200 "mini DAG of this trail,\ncurrent step highlighted"
+text 904 420 "Related questions" h3
+list 904 448 272 160 3 noavatar
+@r note 920 640 "only the viz in view runs;\nothers are posters → 1000s cheap" -> 880 600
+@b note 600 120 "trail order = topo sort of\nback-links, computed at build" -> 520 170
+
+=== D: Mobile — page per node | Option A on a phone: viz first, neighbours as swipeable chips, no canvas
+canvas 390x844
+phone 0 0 390 844
+text 24 56 "‹ MRI" sm
+input 200 44 166 32 "Search" search
+text 24 100 "Paramagnetic particles pull field\nlines in, diamagnetic push out." h3
+rect 24 156 342 300 "viz frame"
+rect 24 468 342 44 "params ▾"
+text 24 540 "Builds on" b
+rect 24 564 104 40 "Spin" round
+rect 136 564 120 40 "Field lines" round
+rect 264 564 102 40 "+3" round
+text 24 628 "Helps with" b
+rect 24 652 140 40 "Susceptibility" round
+rect 172 652 120 40 "BOLD" round
+btn 24 740 342 48 "See on map"
+@r note 120 820 "chips scroll sideways" sm

@@ -1,7 +1,7 @@
 title: What does linear regression do?
 tags: [statistics, regression]
 links:
-  - { to: linear-regression, direction: back, weight: 1 }
-  - { to: squared-errors, direction: back, weight: 0.5 }
-  - { to: mse, direction: back, weight: 0.5 }
-  - { to: multiple-regression-plane, direction: back, weight: 0.6 }
+  - { to: linear-regression, weight: 1 }
+  - { to: squared-errors, weight: 0.5 }
+  - { to: mse, weight: 0.5 }
+  - { to: multiple-regression-plane, weight: 0.6 }

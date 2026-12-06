@@ -4,4 +4,4 @@ tags: [physics, MRI, k-space, Fourier analysis, aliasing, imaging]
 params:
   every: { type: number, label: Measure every nth line, min: 1, max: 4, step: 1, default: 2 }
 links:
-  - { to: kspace-centre-edge, direction: back, weight: 0.6 }
+  - { to: kspace-centre-edge, weight: 0.6 }

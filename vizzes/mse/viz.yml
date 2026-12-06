@@ -9,4 +9,4 @@ presets:
   - { label: Three small misses, values: { a: 7, b: 3, c: 7 } }
   - { label: One big miss, values: { a: 5, b: 5, c: 0 } }
 links:
-  - { to: squared-errors, direction: back, weight: 1 }
+  - { to: squared-errors, weight: 1 }
