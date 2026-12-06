@@ -1,0 +1,13 @@
+title: Averaging fMRI scans
+insight: A few-percent brightening hides in the noise of a single scan and only stands out after averaging many scans of task and rest.
+tags: [physics, MRI, fMRI, noise, averaging, statistics, BOLD signal]
+params:
+  scans: { type: number, label: Scans so far, min: 1, max: 60, step: 1, default: 20 }
+  change: { type: number, label: Brightening, min: 0, max: 6, step: 0.5, default: 2, unit: '%' }
+  noise: { type: number, label: Noise per scan, min: 0, max: 6, step: 0.5, default: 3, unit: '%' }
+presets:
+  - { label: First task block, values: { scans: 20 } }
+  - { label: All 60 scans, values: { scans: 60 } }
+  - { label: No noise, values: { noise: 0 } }
+links:
+  - { to: activation-in-kspace, direction: back, weight: 0.6 }

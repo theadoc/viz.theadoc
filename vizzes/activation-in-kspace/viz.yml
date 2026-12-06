@@ -1,0 +1,12 @@
+title: An activation in k-space
+insight: A small patch that brightens in the image changes every point of k-space a little, so no single point of k-space shows where it is.
+tags: [physics, MRI, fMRI, k-space, Fourier analysis, BOLD signal]
+params:
+  size: { type: number, label: Patch size, min: 0.5, max: 4, step: 0.25, default: 1, unit: × }
+  change: { type: number, label: Brightening, min: 0.5, max: 6, step: 0.5, default: 2, unit: '%' }
+presets:
+  - { label: Small patch, values: { size: 0.5 } }
+  - { label: Large patch, values: { size: 4 } }
+links:
+  - { to: kspace-centre-edge, direction: back, weight: 0.8 }
+  - { to: field-distortion, direction: back, weight: 0.5 }

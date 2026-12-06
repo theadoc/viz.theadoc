@@ -1,0 +1,8 @@
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.pair canvas { width: min(100%, calc(62vh - 24px)); aspect-ratio: 1; border-radius: 4px; background: #000; cursor: crosshair; }
+.pair figcaption { font-size: 11px; color: var(--muted); }
+#phase.task { color: var(--warm); }
+.course { position: relative; min-height: 40px; }
+#timeline { width: 100%; height: 100%; }
+#play { position: absolute; left: 0; top: 0; width: 26px; height: 22px; padding: 0; border: 1px solid #b9c3b5; border-radius: 4px; background: #f6f7f2; font-size: 11px; }
