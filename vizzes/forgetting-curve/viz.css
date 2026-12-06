@@ -1,0 +1,18 @@
+#formula { font-size: 15px; overflow: hidden; }
+#formula .katex-display { margin: 0; }
+#plot { font-size: 15px; font-variant-numeric: tabular-nums; }
+path { fill: none; vector-effect: non-scaling-stroke; }
+.gridline { stroke: var(--line); }
+.tick { fill: var(--muted); }
+.tick.y { text-anchor: end; dominant-baseline: central; }
+.tick.x { text-anchor: middle; }
+.axis-label { fill: var(--muted); text-anchor: middle; font-size: 14px; }
+.curve { stroke: var(--cool); stroke-width: 3; }
+.guides { stroke: #6a7b97; stroke-dasharray: 4 4; }
+.handle circle { stroke-width: 3; }
+.handle:focus-visible circle { stroke-width: 5; }
+.handle text { font-weight: 700; font-style: italic; }
+.elapsed { --color: #007f75; }
+.half-life { --color: #ab5416; }
+.handle circle { stroke: var(--color); }
+.handle text { fill: var(--color); }

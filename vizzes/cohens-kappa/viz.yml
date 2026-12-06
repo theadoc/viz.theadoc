@@ -1,0 +1,15 @@
+title: Cohen's kappa
+insight: Cohen's kappa counts only the agreement between two raters that goes beyond what chance alone would give.
+tags: [statistics, agreement, reliability]
+params:
+  yy: { type: number, label: Both yes, min: 0, max: 100, step: 1, default: 40 }
+  yn: { type: number, label: 'A yes, B no', min: 0, max: 100, step: 1, default: 10 }
+  ny: { type: number, label: 'A no, B yes', min: 0, max: 100, step: 1, default: 10 }
+  nn: { type: number, label: Both no, min: 0, max: 100, step: 1, default: 40 }
+presets:
+  - { label: Balanced, values: { yy: 40, yn: 10, ny: 10, nn: 40 } }
+  - { label: Mostly yes, values: { yy: 79, yn: 10, ny: 10, nn: 1 } }
+  - { label: Chance, values: { yy: 25, yn: 25, ny: 25, nn: 25 } }
+  - { label: Opposite, values: { yy: 0, yn: 50, ny: 50, nn: 0 } }
+links:
+  - { to: matthews-correlation-coefficient, direction: none, weight: 0.4 }

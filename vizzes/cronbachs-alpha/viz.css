@@ -1,0 +1,21 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+table { width: 100%; border-spacing: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+th { font-weight: 600; color: var(--muted); }
+td { text-align: center; }
+td button { width: 100%; min-width: 22px; height: 24px; padding: 0; border: 0; border-radius: 4px; font-weight: 600; }
+/* Darker for higher responses. */
+td button[data-score="1"] { background: #eef3ef; }
+td button[data-score="2"] { background: #cfe3d8; }
+td button[data-score="3"] { background: #a9d0bd; }
+td button[data-score="4"] { background: #6faa90; color: #fff; }
+td button[data-score="5"] { background: var(--accent); color: #fff; }
+td.total { position: relative; min-width: 48px; text-align: left; }
+td.total span { position: relative; padding-left: 4px; }
+td.total i { position: absolute; inset: 3px auto 3px 0; border-radius: 3px; background: #f0c2a5; }
+.bars { display: grid; gap: 12px; }
+.name { font-size: 12px; margin-bottom: 3px; }
+.name b, .alpha b { font-variant-numeric: tabular-nums; }
+.track { height: 14px; border-radius: 4px; background: #f0f0ea; overflow: hidden; }
+.track span { display: block; height: 100%; background: #9aa596; }
+.track span.total { background: var(--warm); }
+.alpha { font-size: 20px; }

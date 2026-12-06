@@ -1,0 +1,8 @@
+title: Cronbach's alpha
+insight: Cronbach's alpha is high when a questionnaire's items rise and fall together, because that spreads out people's total scores.
+tags: [statistics, reliability, questionnaires]
+params:
+  itemD: { type: choice, label: Item D, default: aligned, options: [{ value: aligned, label: Aligned }, { value: mixed, label: Mixed }, { value: opposing, label: Opposing }] }
+  reverse: { type: toggle, label: Reverse-score item D, default: false }
+links:
+  - { to: cohens-kappa, direction: none, weight: 0.3 }

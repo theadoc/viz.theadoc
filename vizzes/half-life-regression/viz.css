@@ -1,0 +1,23 @@
+#plot { font-size: 15px; font-variant-numeric: tabular-nums; user-select: none; }
+path { fill: none; vector-effect: non-scaling-stroke; }
+.hit { fill: transparent; cursor: copy; }
+.gridline { stroke: var(--line); }
+.tick { fill: var(--muted); }
+.tick.y { text-anchor: end; dominant-baseline: central; }
+.tick.x { text-anchor: middle; }
+.axis-label { fill: var(--muted); text-anchor: middle; font-size: 14px; }
+.fill { fill: var(--cool); fill-opacity: .1; stroke: none; }
+.curve { stroke: var(--cool); stroke-width: 3; }
+.jumps { stroke: var(--cool); stroke-width: 2; stroke-dasharray: 5 4; }
+.guides { stroke: #6a7b97; stroke-dasharray: 4 4; }
+.review { cursor: grab; touch-action: none; }
+.review:active { cursor: grabbing; }
+.review:focus-visible { outline: none; }
+.handle circle { stroke-width: 3; stroke: #007f75; }
+.handle text { font-weight: 700; font-style: italic; fill: #007f75; }
+.review circle { stroke: #fff; stroke-width: 2; }
+.review.correct circle { fill: #2f7d32; }
+.review.incorrect circle { fill: #c2362b; }
+.review:focus-visible circle { stroke: var(--ink); stroke-width: 3; }
+.review text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.review.removing { opacity: .35; }

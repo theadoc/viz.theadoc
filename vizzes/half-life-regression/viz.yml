@@ -1,0 +1,9 @@
+title: Half-life regression
+insight: Each successful review lengthens a memory's half-life and each lapse shortens it, so recall falls ever more slowly after good reviews.
+tags: [learning, memory, spaced repetition, statistics]
+params:
+  bias: { type: number, label: Bias θb, min: -2, max: 3, step: 0.1, default: 0 }
+  thetaCorrect: { type: number, label: Per recall θ⊕, min: 0, max: 2, step: 0.1, default: 1 }
+  thetaIncorrect: { type: number, label: Per lapse θ⊖, min: -2, max: 1, step: 0.1, default: -1 }
+links:
+  - { to: forgetting-curve, direction: back, weight: 1 }

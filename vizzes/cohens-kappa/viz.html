@@ -1,0 +1,15 @@
+<div class="layout fill">
+  <table aria-label="Paired ratings">
+    <thead><tr><td></td><th scope="col">B yes</th><th scope="col">B no</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A yes</th><td class="same yes"><i></i><span id="yy"></span></td><td><i></i><span id="yn"></span></td></tr>
+      <tr><th scope="row">A no</th><td><i></i><span id="ny"></span></td><td class="same no"><i></i><span id="nn"></span></td></tr>
+    </tbody>
+  </table>
+  <div class="bars">
+    <div><div class="name">Observed agreement <b id="observed"></b></div><div class="track" id="observed-bar"><span class="yes"></span><span class="no"></span></div></div>
+    <div><div class="name">Expected by chance <b id="expected"></b></div><div class="track" id="expected-bar"><span class="yes"></span><span class="no"></span></div></div>
+    <div class="ticks"><span>0%</span><span>100%</span></div>
+    <div class="kappa">κ <b id="kappa"></b></div>
+  </div>
+</div>

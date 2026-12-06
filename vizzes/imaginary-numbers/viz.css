@@ -1,0 +1,21 @@
+:root { --turn: #b35a12; --imaginary: #6a5acd; }
+#plane { touch-action: none; user-select: none; }
+#grid line { stroke: var(--line); stroke-width: 1; }
+.axis { stroke: #3b4a63; stroke-width: 2.5; }
+.tick { stroke: #3b4a63; stroke-width: 2; }
+.tick-label { fill: #3b4a63; font: 500 13px system-ui, sans-serif; }
+#imaginary-axis .axis, #imaginary-axis .tick { stroke: var(--imaginary); }
+#imaginary-axis .tick-label { fill: #5b4bc4; }
+#trail { fill: none; stroke: var(--turn); stroke-width: 2.5; stroke-dasharray: 4 5; }
+#ghost { stroke: #9aa8c4; stroke-width: 3; stroke-dasharray: 6 5; }
+#ghost-head path { fill: #9aa8c4; }
+#arrow { stroke: var(--cool); stroke-width: 4; stroke-linecap: round; }
+#head path { fill: var(--cool); }
+#point { fill: var(--cool); stroke: white; stroke-width: 2.5; cursor: grab; }
+#point:active { cursor: grabbing; }
+#label { fill: var(--ink); font: 700 17px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+.readout { align-items: center; }
+#ops { display: flex; gap: 4px; }
+#ops button { padding: 2px 8px; border: 1px solid #b9c3b5; border-radius: 4px; background: #f6f7f2; font-weight: 650; font-variant-numeric: tabular-nums; }
+#ops button:hover:not(:disabled) { background: var(--tint); }
+#equation { min-width: 9em; font-variant-numeric: tabular-nums; }

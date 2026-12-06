@@ -14,7 +14,7 @@ export const root = new URL('../', import.meta.url);
 export const idPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const readJSON = async (/** @type {string} */ path) => JSON.parse(await readFile(new URL(path, root), 'utf8'));
-const ajv = new Ajv({ allErrors: true, allowUnionTypes: true });
+const ajv = new Ajv({ allErrors: true, allowUnionTypes: true, discriminator: true });
 ajv.addSchema(await readJSON('schema/viz.schema.json'));
 ajv.addSchema(await readJSON('schema/question.schema.json'));
 const validators = {

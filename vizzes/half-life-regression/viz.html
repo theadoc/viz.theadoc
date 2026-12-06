@@ -1,0 +1,15 @@
+<svg id="plot" class="fill" viewBox="0 0 640 290" role="group" aria-label="Predicted recall over 30 days with reviews. Click the plot to add a review; click a review to switch it between recalled and forgotten; drag it below the plot to remove it.">
+  <g aria-hidden="true">
+    <g id="grid"></g>
+    <rect id="hit" class="hit" x="56" y="16" width="564" height="230"/>
+    <path id="fill" class="fill"/>
+    <path id="jumps" class="jumps"/>
+    <path id="curve" class="curve"/>
+    <path id="guides" class="guides"/>
+    <text class="axis-label" x="338" y="286">Days</text>
+    <text class="axis-label" transform="translate(14 131) rotate(-90)">Predicted recall</text>
+  </g>
+  <g id="reviews"></g>
+  <g class="handle now" id="now-handle" tabindex="0" role="slider" aria-label="Moment to inspect, in days" aria-valuemin="0" aria-valuemax="30"><circle r="9"/><text y="-16">t</text></g>
+</svg>
+<p class="readout"><span>half-life <b id="half-life"></b></span><span>recall at t <b id="recall"></b></span><span class="muted">click to add a review</span></p>
