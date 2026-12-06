@@ -1,0 +1,12 @@
+title: One bad sample in k-space
+insight: Every point of k-space stands for a stripe pattern across the whole image, so one bad sample stripes the whole image.
+tags: [physics, MRI, k-space, Fourier analysis, artefacts, imaging]
+params:
+  kx: { type: number, label: Across, min: -60, max: 60, step: 1, default: 23, group: Where }
+  ky: { type: number, label: Up, min: -60, max: 60, step: 1, default: 17, group: Where }
+  strength: { type: number, label: Strength, min: 0, max: 0.5, step: 0.05, default: 0.25 }
+presets:
+  - { label: Near the centre, values: { kx: 3, ky: 2 } }
+  - { label: Far out, values: { kx: 50, ky: -40 } }
+links:
+  - { to: kspace-centre-edge, direction: back, weight: 0.6 }
