@@ -1,0 +1,10 @@
+title: Eigenvectors of the spread
+insight: The eigenvectors of the students' covariance point where they spread the most and the least, and the eigenvalues measure those spreads.
+tags: [statistics, linear algebra, eigenvectors, covariance, multiple regression]
+params:
+  angle: { type: number, label: Direction, min: 0, max: 359, step: 1, default: 25, unit: ° }
+  product: { type: toggle, label: Show G·v, default: false }
+  independence: { type: number, label: Coffee without studying, min: 0, max: 100, step: 5, default: 30, unit: "%" }
+  sample: { type: number, label: Class, min: 1, max: 20, step: 1, default: 1 }
+links:
+  - { to: eigenvectors, direction: back, weight: 0.9 }

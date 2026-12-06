@@ -1,0 +1,12 @@
+title: Coefficients that will not settle
+insight: When two predictors overlap, every new sample of the same size gives very different coefficients, scattered along the valley of good fits.
+tags: [statistics, regression, multiple regression, multicollinearity, sampling]
+params:
+  independence: { type: number, label: Coffee without studying, min: 0, max: 100, step: 5, default: 10, unit: "%" }
+  survey: { type: number, label: Survey, min: 1, max: 20, step: 1, default: 1 }
+presets:
+  - { label: Copies, values: { independence: 0 } }
+  - { label: Overlapping, values: { independence: 10 } }
+  - { label: Independent, values: { independence: 100 } }
+links:
+  - { to: redundant-error-valley, direction: back, weight: 0.9 }

@@ -1,0 +1,27 @@
+.layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
+#spread { height: 100%; aspect-ratio: 1; max-width: 62vw; touch-action: none; user-select: none; }
+figure { margin: 0; }
+figcaption { font-size: 11px; color: var(--muted); text-align: center; }
+#spread-chart { width: 100%; touch-action: none; user-select: none; }
+#spread .grid path { stroke: #e0e1d9; }
+#spread .grid .zero { stroke: #a4aca8; }
+#spread .name { font: italic 600 22px Georgia, serif; fill: var(--ink); }
+#spread .cloud { fill: #5a6155; fill-opacity: .06; stroke: #5a6155; stroke-width: 1.5; }
+#spread .students circle { fill: var(--ink); }
+#spread .drops line { stroke: #9aa195; stroke-width: 1; stroke-dasharray: 3 3; }
+#spread .feet circle { fill: var(--cool); }
+#spread .direction { stroke: var(--cool); stroke-opacity: .5; stroke-width: 1.5; }
+#spread .band { stroke: var(--cool); stroke-opacity: .2; stroke-width: 14; stroke-linecap: round; }
+#spread .eigen { stroke-width: 6; stroke-linecap: round; }
+#spread .eigen-label { font: 700 22px system-ui, sans-serif; paint-order: stroke; stroke: white; stroke-width: 5px; }
+#spread .arrow { stroke: var(--cool); stroke-width: 4; }
+#spread .product { stroke: #5a6155; stroke-width: 3; stroke-dasharray: 6 4; }
+#spread .product-label { font: 700 20px system-ui, sans-serif; fill: #5a6155; paint-order: stroke; stroke: white; stroke-width: 4px; }
+#spread .knob { fill: var(--cool); stroke: white; stroke-width: 3; cursor: grab; }
+#spread .knob:focus-visible { outline: none; stroke: var(--ink); }
+#spread .readout { font: 700 22px system-ui, sans-serif; paint-order: stroke; stroke: white; stroke-width: 5px; }
+#spread-chart path { stroke: #a4aca8; fill: none; }
+#spread-chart .guide { stroke-dasharray: 4 3; }
+#spread-chart .curve { stroke: var(--cool); stroke-width: 2.5; }
+#spread-chart text { font: 10px system-ui, sans-serif; fill: var(--muted); }
+#spread-chart .now { fill: var(--cool); stroke: white; stroke-width: 1.5; }

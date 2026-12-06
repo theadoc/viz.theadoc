@@ -1,0 +1,14 @@
+title: Tilting the plane
+insight: Tilting the fitted plane along the direction where the points spread widely raises the error fast, while along the thin direction it barely changes.
+tags: [statistics, regression, multiple regression, eigenvectors, least squares]
+libraries: [three]
+params:
+  wide: { type: number, label: Tilt along the wide spread, min: -1.5, max: 1.5, step: 0.05, default: 0.3, group: Tilt }
+  thin: { type: number, label: Tilt along the thin spread, min: -1.5, max: 1.5, step: 0.05, default: 1.2, group: Tilt }
+  independence: { type: number, label: Coffee without studying, min: 0, max: 100, step: 5, default: 15, unit: "%" }
+  sample: { type: number, label: Class, min: 1, max: 20, step: 1, default: 1 }
+presets:
+  - { label: Best fit, values: { wide: 0, thin: 0 } }
+links:
+  - { to: multiple-regression-plane, direction: back, weight: 0.9 }
+  - { to: covariance-eigenvectors, direction: back, weight: 0.9 }

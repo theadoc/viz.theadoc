@@ -1,0 +1,16 @@
+.rings { touch-action: none; user-select: none; }
+.rings [hidden] { display: none; }
+.rings .axes path { stroke: #e0e1d9; fill: none; }
+.rings .axes .zero { stroke: #a4aca8; }
+.rings .axes text { font-size: 10px; fill: var(--muted); }
+.rings .name { font: italic 600 12px Georgia, serif; fill: var(--ink); pointer-events: none; }
+.rings .halo { paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+.rings .contours ellipse { fill: #d9480f; stroke: #b8400d; stroke-width: 1; fill-opacity: .1; stroke-opacity: .35; }
+.rings .spread-axes line { stroke-width: 3; stroke-linecap: round; }
+.rings .valleys line { stroke: #b8400d; stroke-opacity: .22; stroke-width: 1; }
+.rings .repeats circle { fill: var(--ink); fill-opacity: .45; }
+.rings .truth path { stroke: var(--ink); stroke-width: 2; }
+.rings .truth text { font-size: 10px; fill: var(--ink); }
+.rings .best { fill: #fff; stroke: var(--ink); stroke-width: 1.6; }
+.rings .handle-dot { fill: var(--cool); stroke: #fff; stroke-width: 2; cursor: grab; }
+.rings .handle-dot:focus-visible { outline: none; stroke: var(--ink); stroke-width: 3; }
