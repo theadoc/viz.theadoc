@@ -23,7 +23,7 @@ Every parameter has a `label` and an optional `group`; parameters of one group s
 
 Values are always valid. A number snaps to the nearest `min + k × step` within range, a choice must be one of its values, a toggle is a boolean. Invalid input from a form, a frame or an address is snapped or dropped, never stored. `npm run check` rejects defaults off the grid and presets with unknown or invalid values.
 
-In an address, only values that differ from the default appear: `#/n/linear-regression?slope=0.6`.
+In an address, only values that differ from the default appear: `/v/linear-regression/?slope=0.6`.
 
 ## Later
 

@@ -23,9 +23,13 @@ Two nodes have at most one edge. Links between the same pair, from either file, 
 
 `npm run check` rejects links to unknown nodes, links to self and a node linking to the same node twice. `app/graph.ts` turns links into edges; the build writes all nodes and edges to `graph.json`.
 
-## Host
+## Site
 
-The host lays nodes out in layers along one-way arrows, what builds on something to the left of it (`app/layout.ts`, elkjs, which breaks cycles itself; replaceable). Two-way arrows and plain lines do not affect the layout. Selecting a node dims everything outside its neighbourhood. The toolbar hides plain lines and edges below a weight. Addresses are hash routes, so any static host serves the site:
+Astro builds one static page per address from `graph.json` (`src/pages/`, `src/content.ts`). Each page carries its content as plain HTML, so search engines read it without running anything; the live parts are React islands from `app/`.
 
-- `#/n/<id>?…`: the graph, centred on a node, with its values.
-- `#/v/<id>?…`: one viz on its own page.
+- `/`: every question, with a picture of its graph.
+- `/q/<id>/`: a question, its graph and a list of its vizzes. The graph holds what the question reaches by following arrows (`reachable` in `app/graph.ts`): its answers and everything they build on.
+- `/v/<id>/?…`: one viz with its form, its values in the query, and links to what it answers, builds on and is needed by.
+- `/map/#/n/<id>?…`: every node on one canvas, centred on a node, with its values. Old `#/n/` and `#/v/` addresses on `/` lead here and to `/v/<id>/`.
+
+A graph lays nodes out in layers along one-way arrows, each node to the left of what it builds on (`app/layout.ts`, elkjs, which breaks cycles itself; replaceable). Two-way arrows and plain lines do not affect the layout. Selecting a node dims everything outside its neighbourhood. The toolbar hides plain lines and edges below a weight.

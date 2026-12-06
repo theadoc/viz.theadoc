@@ -1,5 +1,5 @@
 // Builds every viz into one self-contained, sandboxable HTML file under
-// public/v/, and the graph into public/graph.json. See doc/frame.md.
+// public/frames/, and the graph into public/graph.json. See doc/frame.md.
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
@@ -104,8 +104,8 @@ export async function buildVizzes({ only } = {}) {
   if (content.problems.length) throw new Error(`Content problems:\n- ${content.problems.join('\n- ')}`);
   const vizzes = content.nodes.filter(node => node.kind === 'viz');
   const frameCSS = await readFile(new URL('frame/frame.css', root), 'utf8');
-  if (!only) await rm(new URL('v/', out), { recursive: true, force: true });
-  await mkdir(new URL('v/', out), { recursive: true });
+  if (!only) await rm(new URL('frames/', out), { recursive: true, force: true });
+  await mkdir(new URL('frames/', out), { recursive: true });
   const failures = [];
   for (const viz of vizzes) {
     if (only && !only.includes(viz.id)) continue;
@@ -120,7 +120,7 @@ export async function buildVizzes({ only } = {}) {
         markup: await read('viz.html'),
         code: await bundle(viz.id, libraries),
       });
-      await writeFile(new URL(`v/${viz.id}.html`, out), html);
+      await writeFile(new URL(`frames/${viz.id}.html`, out), html);
     } catch (error) {
       const errors = /** @type {{ errors?: { text: string, location?: { file: string, line: number } }[] }} */ (error).errors;
       failures.push(`${viz.id}: ${errors?.map(e => `${e.text}${e.location ? ` (${e.location.file}:${e.location.line})` : ''}`).join('; ') ?? error}`);
@@ -135,6 +135,6 @@ export async function buildVizzes({ only } = {}) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const count = await buildVizzes();
-  console.log(`Built ${count} vizzes into public/v/ and the graph into public/graph.json.`);
+  console.log(`Built ${count} vizzes into public/frames/ and the graph into public/graph.json.`);
 }
 

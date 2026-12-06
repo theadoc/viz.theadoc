@@ -1,0 +1,9 @@
+---
+import { MapApp } from '../../app/MapApp.tsx';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Map · viz.theadoc" description="Every question and visualization, with the links between them." full>
+  <main class="min-h-0 flex-1">
+    <MapApp client:only="react" />
+  </main>
+</Base>

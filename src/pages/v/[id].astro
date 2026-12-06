@@ -1,0 +1,42 @@
+---
+import { VizPage } from '../../../app/VizPage.tsx';
+import Base from '../../layouts/Base.astro';
+import { isViz, loadGraph, vizLinks } from '../../content.ts';
+import type { GraphNode } from '../../../app/graph.ts';
+
+export function getStaticPaths() {
+  return loadGraph().nodes.filter(isViz).map(viz => ({ params: { id: viz.id } }));
+}
+
+const { id } = Astro.params;
+const graph = loadGraph();
+const viz = graph.nodes.filter(isViz).find(node => node.id === id)!;
+const { buildsOn, neededBy, related, answers } = vizLinks(graph, id);
+const lists: [string, GraphNode[], string][] = [
+  ['Answers', answers, 'q'], ['Builds on', buildsOn, 'v'], ['Needed by', neededBy, 'v'], ['Related', related, 'v'],
+];
+---
+<Base title={`${viz.title} · viz.theadoc`} description={viz.insight}>
+  <main class="mx-auto grid max-w-6xl gap-4 px-6 py-6">
+    <div>
+      <h1 class="m-0 text-2xl font-semibold">{viz.title}</h1>
+      <p class="m-0 mt-1 text-muted">{viz.insight}</p>
+    </div>
+    <VizPage client:only="react" viz={viz} />
+    <nav class="grid gap-6 pt-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Links">
+      {lists.filter(([, nodes]) => nodes.length).map(([heading, nodes, kind]) => (
+        <section>
+          <h2 class="m-0 mb-2 text-sm font-semibold">{heading}</h2>
+          <ul class="m-0 grid list-none gap-2 p-0 text-sm">
+            {nodes.map(node => (
+              <li>
+                <a href={`/${kind}/${node.id}/`} class="text-accent">{node.title}</a>
+                {'insight' in node && <p class="m-0 text-xs text-muted">{node.insight}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </nav>
+  </main>
+</Base>

@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadGraph, questionGraph, questionsOf } from '../content.ts';
+
+const graph = loadGraph();
+const cards = questionsOf(graph).map(question => ({ question, ...questionGraph(graph, question.id) }));
+---
+<Base title="viz.theadoc: see how things work" description="Questions answered with visualizations you can touch, each showing one insight.">
+  <script is:inline slot="head">
+    // Addresses from before the site had pages: #/v/<id> is a viz's page; #/n/<id> is on the map.
+    (function () {
+      var match = /^#\/([nv])\/([a-z0-9-]+)(\?.*)?$/.exec(location.hash);
+      if (match) location.replace(match[1] === 'v' ? '/v/' + match[2] + '/' + (match[3] || '') : '/map/' + location.hash);
+    })();
+  </script>
+  <main class="mx-auto max-w-6xl px-6 py-8">
+    <h1 class="m-0 mb-6 text-2xl font-semibold">Questions</h1>
+    <ul class="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map(({ question, vizzes }) => (
+        <li>
+          <a href={`/q/${question.id}/`} class="block overflow-hidden rounded-xl border border-line bg-surface text-ink no-underline shadow-sm hover:border-accent">
+            <div class="aspect-[1200/630] bg-tint">
+              <img
+                src={`/previews/q/${question.id}.jpg`} width="1200" height="630" loading="lazy" alt=""
+                class="block h-full w-full object-cover"
+              />
+            </div>
+            <div class="grid gap-1 p-4">
+              <h2 class="m-0 text-base font-semibold text-accent">{question.title}</h2>
+              <p class="m-0 text-xs text-muted">{vizzes.length} {vizzes.length === 1 ? 'visualization' : 'visualizations'}{question.tags.length ? ` · ${question.tags.join(', ')}` : ''}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Base>

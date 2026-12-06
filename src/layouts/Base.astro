@@ -1,0 +1,39 @@
+---
+import '../../app/styles.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** A picture for link previews, as a path on this site. */
+  image?: string;
+  /** Let the page fill the window below the header instead of scrolling. */
+  full?: boolean;
+}
+const { title, description, image, full = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg">
+  <title>{title}</title>
+  {description && <meta name="description" content={description}>}
+  <link rel="canonical" href={canonical}>
+  <meta property="og:title" content={title}>
+  <meta property="og:url" content={canonical}>
+  {description && <meta property="og:description" content={description}>}
+  {image && <meta property="og:image" content={new URL(image, Astro.site)}>}
+  {image && <meta name="twitter:card" content="summary_large_image">}
+  <slot name="head" />
+</head>
+<body class={full ? 'flex flex-col' : ''}>
+  <header class="flex h-12 shrink-0 items-center gap-5 border-b border-line bg-surface px-6 text-sm">
+    <a href="/" class="font-semibold text-ink no-underline">viz.theadoc</a>
+    <a href="/" class="text-muted no-underline hover:text-ink">Questions</a>
+    <a href="/map/" class="text-muted no-underline hover:text-ink">Map</a>
+  </header>
+  <slot />
+</body>
+</html>

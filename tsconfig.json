@@ -14,8 +14,9 @@
     "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "types": ["node", "vite/client"],
+    "types": ["node", "astro/client"],
     "paths": { "viz": ["./frame/bootstrap.js"] }
   },
-  "include": ["app", "frame", "lib", "vizzes", "scripts", "vite.config.ts"]
+  "include": ["app", "frame", "lib", "vizzes", "scripts", "src", "astro.config.mjs", ".astro/types.d.ts"],
+  "exclude": ["dist"]
 }

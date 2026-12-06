@@ -44,3 +44,6 @@ export function useValues(id: string) {
 
 /** False while the graph is laid out; frames wait for it before deciding what is on screen. */
 export const PlacedContext = createContext(true);
+
+/** True where every frame should load at once instead of when it scrolls into view. */
+export const EagerContext = createContext(false);

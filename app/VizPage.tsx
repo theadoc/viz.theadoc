@@ -1,31 +1,35 @@
-// One viz on its own page: #/v/<id>.
-import { useEffect, useRef } from 'react';
+// The live part of one viz's page, /v/<id>/: the frame and its form. The
+// address keeps the values: /v/<id>/?a=1.
+import { useEffect, useMemo, useRef } from 'react';
 import type { VizNode } from './graph.ts';
-import { Header } from './nodes/VizNode.tsx';
 import { ParamForm } from './ParamForm.tsx';
 import { toQuery } from './params.ts';
-import { replaceRoute, type Route } from './route.ts';
-import { useStore, useValues } from './store.ts';
+import { createStore, StoreContext, useStore, useValues } from './store.ts';
 import { VizFrame } from './VizFrame.tsx';
 
-export function VizPage({ viz, route }: { viz: VizNode; route: Route }) {
+export function VizPage({ viz }: { viz: VizNode }) {
+  const store = useMemo(() => createStore([viz]), [viz]);
+  return <StoreContext value={store}><Live viz={viz} /></StoreContext>;
+}
+
+function Live({ viz }: { viz: VizNode }) {
   const store = useStore();
   const values = useValues(viz.id);
   const applied = useRef(false);
   if (!applied.current) {
     applied.current = true;
-    store.set(viz.id, Object.fromEntries(new URLSearchParams(route.query)));
+    store.set(viz.id, Object.fromEntries(new URLSearchParams(location.search)));
   }
-  useEffect(() => replaceRoute({ view: 'viz', id: viz.id, query: toQuery(viz.params, values) }), [viz, values]);
+  useEffect(() => {
+    const query = toQuery(viz.params, values);
+    const address = `${location.pathname}${query ? `?${query}` : ''}`;
+    if (address !== location.pathname + location.search) history.replaceState(null, '', address);
+  }, [viz, values]);
   const set = (patch: Record<string, unknown>) => store.set(viz.id, patch);
   return (
-    <main className="viz-overlay">
-      <div className="flex items-start gap-3">
-        <a href={`#/n/${viz.id}`} className="rounded border border-line px-2 py-1 text-sm no-underline text-ink hover:bg-tint">← Graph</a>
-        <div className="flex-1"><Header viz={viz} full={false} /></div>
-      </div>
+    <div className="viz-page">
       <VizFrame viz={viz} values={values} onSet={set} />
       <ParamForm viz={viz} values={values} onChange={set} />
-    </main>
+    </div>
   );
 }

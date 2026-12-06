@@ -1,6 +1,6 @@
 # Viz frames
 
-Every viz is built into one self-contained HTML file, `v/<id>.html` (`scripts/build-vizzes.mjs`). The host embeds it as `<iframe sandbox="allow-scripts">`, so the frame has an opaque origin and cannot reach the host, its storage or the network (a Content Security Policy blocks all requests). Hand-written and generated vizzes are treated alike: the host trusts nothing a frame sends beyond the messages below.
+Every viz is built into one self-contained HTML file, `frames/<id>.html` (`scripts/build-vizzes.mjs`). The host embeds it as `<iframe sandbox="allow-scripts">`, so the frame has an opaque origin and cannot reach the host, its storage or the network (a Content Security Policy blocks all requests). Hand-written and generated vizzes are treated alike: the host trusts nothing a frame sends beyond the messages below.
 
 ## Writing a viz
 

@@ -2,37 +2,16 @@
 // - it starts, survives every parameter extreme, choice and preset, and reports no failure;
 // - it is still until touched: nothing moves in the first second;
 // - it stays within the text budget.
-// Then checks the host: form → frame, frame → form, and enlarging in place.
+// Then checks the host: on the map and on a viz's page, form → frame, frame → form
+// and the address; enlarging in place; old addresses; the index and every
+// question's page.
 // Run `npm run build` first. `npm run smoke -- mse bezier` checks only those vizzes.
-import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname } from 'node:path';
-import { chromium } from 'playwright-core';
+import { launch, serve } from './serve.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const textBudget = 40;
-
-const server = createServer(async (request, response) => {
-  const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-  if (path === '/harness.html') {
-    response.writeHead(200, { 'content-type': 'text/html' });
-    response.end(`<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><iframe id="frame" sandbox="allow-scripts" style="width:420px;height:270px;border:0"></iframe>
-<script>window.messages=[];addEventListener('message',e=>{if(e.source===frame.contentWindow)messages.push(e.data)});
-window.send=m=>frame.contentWindow.postMessage(m,'*');</script>`);
-    return;
-  }
-  try {
-    const body = await readFile(new URL(`.${path.endsWith('/') ? `${path}index.html` : path}`, dist));
-    response.writeHead(200, { 'content-type': types[/** @type {keyof typeof types} */ (extname(path) || '.html')] ?? 'application/octet-stream' });
-    response.end(body);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)));
-const address = server.address();
-const origin = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`;
+const { origin, close } = await serve();
 
 /** @type {import('../app/graph.ts').Graph} */
 const graph = JSON.parse(await readFile(new URL('graph.json', dist), 'utf8'));
@@ -46,11 +25,7 @@ function extremes(param) {
   return [!param.default, param.default];
 }
 
-// Software WebGL, so three.js vizzes run headless. CHROME_PATH picks a browser; otherwise the installed Chrome.
-const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-const browser = await chromium.launch(process.env.CHROME_PATH
-  ? { executablePath: process.env.CHROME_PATH, args }
-  : { channel: 'chrome', args });
+const browser = await launch();
 /** @type {string[]} */
 const failures = [];
 try {
@@ -65,13 +40,13 @@ try {
     errors = [];
     const problems = [];
     await page.goto(`${origin}/harness.html`);
-    await page.evaluate(id => { /** @type {HTMLIFrameElement} */ (document.getElementById('frame')).src = `v/${id}.html`; }, viz.id);
+    await page.evaluate(id => { /** @type {HTMLIFrameElement} */ (document.getElementById('frame')).src = `frames/${id}.html`; }, viz.id);
     try {
       await page.waitForFunction(() => /** @type {any} */ (window).messages.some((/** @type {any} */ m) => m.type === 'viz:ready'), null, { timeout: 5000 });
     } catch {
       problems.push('never sent viz:ready');
     }
-    const frame = page.frames().find(candidate => candidate.url().includes(`/v/${viz.id}.html`));
+    const frame = page.frames().find(candidate => candidate.url().includes(`/frames/${viz.id}.html`));
     const element = page.locator('#frame');
     // Let fonts and layout settle, then compare one second.
     await page.waitForTimeout(300);
@@ -108,7 +83,7 @@ try {
   }
 } finally {
   await browser.close();
-  server.close();
+  close();
 }
 
 if (failures.length) {
@@ -128,7 +103,7 @@ function frameDefaults(viz) {
  */
 async function checkHost(page) {
   const problems = [];
-  await page.goto(`${origin}/#/n/mse?a=4`);
+  await page.goto(`${origin}/map/#/n/mse?a=4`);
   const node = page.locator('.react-flow__node[data-id="mse"]');
   await node.waitFor();
   const iframe = node.locator('iframe');
@@ -153,5 +128,45 @@ async function checkHost(page) {
   const full = await page.evaluate(() => document.fullscreenElement?.closest('.react-flow__node')?.getAttribute('data-id'));
   if (full !== 'mse') problems.push('enlarging did not put the node in fullscreen');
   if (!await iframe.evaluate(element => /** @type {any} */ (element).marked === true)) problems.push('enlarging replaced the frame');
+  if (await page.evaluate(() => !!document.fullscreenElement)) await page.evaluate(() => document.exitFullscreen());
+
+  // One viz's page keeps its values in ?a=.
+  await page.goto(`${origin}/v/mse/?a=4`);
+  const pageFrame = page.frameLocator('.viz-page iframe');
+  const pageHandle = pageFrame.locator('.handle text').first();
+  await pageHandle.waitFor();
+  await page.waitForTimeout(300);
+  if (await pageHandle.textContent() !== '4') problems.push('/v/mse/?a=4 did not set a = 4');
+  await page.locator('input[name="mse-a"]').fill('7');
+  await page.waitForTimeout(200);
+  if (await pageHandle.textContent() !== '7') problems.push('on the viz page, a form change did not reach the frame');
+  if (new URL(page.url()).search !== '?a=7') problems.push('on the viz page, a form change did not reach the address');
+  await pageFrame.locator('body').evaluate(() => /** @type {any} */ (window).viz.set({ a: 3 }));
+  await page.waitForTimeout(200);
+  if (await page.locator('input[name="mse-a"]').inputValue() !== '3') problems.push('on the viz page, a frame change did not reach the form');
+
+  // Addresses from before the site had pages.
+  await page.goto(`${origin}/#/v/mse?a=5`);
+  await page.waitForURL(url => url.pathname === '/v/mse/');
+  if (new URL(page.url()).search !== '?a=5') problems.push('#/v/mse?a=5 did not go to /v/mse/?a=5');
+  await page.goto(`${origin}/#/n/mse`);
+  await page.waitForURL(url => url.pathname === '/map/');
+
+  // The index lists every question, and each question's page draws its graph.
+  const questions = graph.nodes.filter(node => node.kind === 'question');
+  await page.goto(`${origin}/`);
+  for (const question of questions) {
+    if (!await page.locator(`a[href="/q/${question.id}/"]`).count()) problems.push(`the index does not link ${question.id}`);
+  }
+  for (const question of questions) {
+    await page.goto(`${origin}/q/${question.id}/`);
+    if (await page.locator('h1').textContent() !== question.title) problems.push(`/q/${question.id}/ has the wrong h1`);
+    const node = page.locator(`.react-flow__node[data-id="${question.id}"]`);
+    try {
+      await node.waitFor({ timeout: 5000 });
+    } catch {
+      problems.push(`/q/${question.id}/ does not draw its graph`);
+    }
+  }
   return problems;
 }

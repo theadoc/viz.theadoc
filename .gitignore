@@ -1,5 +1,7 @@
 node_modules/
 dist/
-public/v/
+public/frames/
+public/previews/
+.astro/
 public/graph.json
 *.tsbuildinfo

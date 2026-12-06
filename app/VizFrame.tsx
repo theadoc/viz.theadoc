@@ -28,7 +28,7 @@ export function VizFrame({ viz, values, onSet, lazy = false }: Props) {
   // The first values go in the address, so the viz draws them from the start.
   useEffect(() => {
     if (!visible || src) return;
-    setSrc(`v/${viz.id}.html#${toQuery(viz.params, latest.current.values)}`);
+    setSrc(`/frames/${viz.id}.html#${toQuery(viz.params, latest.current.values)}`);
   }, [visible, src, viz]);
 
   useEffect(() => {

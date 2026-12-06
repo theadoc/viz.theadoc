@@ -106,3 +106,38 @@ export function neighbourhood(edges: GraphEdge[], id: string) {
   }
   return near;
 }
+
+/**
+ * The nodes reachable from `id` by following arrows: along one-way arrows and
+ * either way along two-way ones, not along plain lines. From a question, these
+ * are its answers and everything they build on. Each node comes with its
+ * distance from `id`, nearest first; `id` itself is at 0.
+ */
+export function reachable(edges: GraphEdge[], id: string): Map<string, number> {
+  const next = new Map<string, string[]>();
+  const add = (from: string, to: string) => next.set(from, [...next.get(from) ?? [], to]);
+  for (const edge of edges) {
+    if (edge.arrows === 'none') continue;
+    add(edge.source, edge.target);
+    if (edge.arrows === 'both') add(edge.target, edge.source);
+  }
+  const found = new Map([[id, 0]]);
+  const queue = [id];
+  for (const current of queue) {
+    for (const target of next.get(current) ?? []) {
+      if (found.has(target)) continue;
+      found.set(target, found.get(current)! + 1);
+      queue.push(target);
+    }
+  }
+  return found;
+}
+
+/** The given nodes and the edges between them. */
+export function subgraph(graph: Graph, ids: Iterable<string>): Graph {
+  const keep = new Set(ids);
+  return {
+    nodes: graph.nodes.filter(node => keep.has(node.id)),
+    edges: graph.edges.filter(edge => keep.has(edge.source) && keep.has(edge.target)),
+  };
+}
