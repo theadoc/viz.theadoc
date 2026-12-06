@@ -43,3 +43,7 @@ body { background: var(--color-paper); color: var(--color-ink); font-family: sys
 }
 
 input[type="range"] { accent-color: var(--color-accent); }
+
+/* The drafts viewer compares a draft with the viz it may replace, side by side: each frame above its form. */
+.compare .viz-page { grid-template-columns: 1fr; height: auto; }
+.compare .viz-page .frame-box { height: 340px; }

@@ -6,4 +6,4 @@ public/previews/
 public/graph.json
 *.tsbuildinfo
 .cache/
-drafts/
+/drafts/

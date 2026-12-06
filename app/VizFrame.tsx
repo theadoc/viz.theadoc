@@ -11,9 +11,11 @@ type Props = {
   onSet: (patch: Record<string, unknown>) => void;
   /** Create the frame only once it first scrolls into view. */
   lazy?: boolean;
+  /** The built frame; `/frames/<id>.html` unless the viz is a draft. */
+  frameSrc?: string;
 };
 
-export function VizFrame({ viz, values, onSet, lazy = false }: Props) {
+export function VizFrame({ viz, values, onSet, lazy = false, frameSrc = `/frames/${viz.id}.html` }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const placed = useContext(PlacedContext);
@@ -28,8 +30,8 @@ export function VizFrame({ viz, values, onSet, lazy = false }: Props) {
   // The first values go in the address, so the viz draws them from the start.
   useEffect(() => {
     if (!visible || src) return;
-    setSrc(`/frames/${viz.id}.html#${toQuery(viz.params, latest.current.values)}`);
-  }, [visible, src, viz]);
+    setSrc(`${frameSrc}#${toQuery(viz.params, latest.current.values)}`);
+  }, [visible, src, viz, frameSrc]);
 
   useEffect(() => {
     const element = box.current;

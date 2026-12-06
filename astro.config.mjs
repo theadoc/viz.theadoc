@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { buildVizzes } from './scripts/build-vizzes.mjs';
+import { draftsMiddleware } from './scripts/drafts-server.mjs';
 
 /** In dev, rebuilds the viz frames and graph when content changes, then reloads. */
 function vizzes() {
@@ -43,11 +44,31 @@ function vizzes() {
   });
 }
 
+/**
+ * The drafts viewer at /drafts/, in dev only: the page and the data it reads
+ * from drafts/. See doc/drafts.md.
+ * @returns {import('astro').AstroIntegration}
+ */
+function drafts() {
+  return {
+    name: 'drafts',
+    hooks: {
+      'astro:config:setup'({ command, injectRoute, updateConfig }) {
+        if (command !== 'dev') return;
+        injectRoute({ pattern: '/drafts', entrypoint: './src/drafts/index.astro' });
+        updateConfig({
+          vite: { plugins: [{ name: 'drafts', configureServer(server) { server.middlewares.use(draftsMiddleware()); } }] },
+        });
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site: 'https://viz.theadoc.de',
-  integrations: [react(), sitemap()],
+  integrations: [react(), sitemap(), drafts()],
   vite: {
     plugins: [tailwindcss(), vizzes()],
-    server: { watch: { ignored: ['**/public/**'] } },
+    server: { watch: { ignored: ['**/public/**', '**/drafts/**'] } },
   },
 });

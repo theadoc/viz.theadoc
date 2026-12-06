@@ -1,8 +1,9 @@
 // Generates a viz with a local model through Ollama, checks each draft as
 // npm run check and npm run smoke check a viz, and repairs it from the
 // problems found. Drafts go to drafts/ (not committed); a person promotes one
-// by copying its viz.* files into vizzes/<id>/.
+// in the drafts viewer (doc/drafts.md), or by copying its viz.* into vizzes/<id>/.
 //
+//   mise run draft "Sine wave" "Raising the frequency squeezes more cycles into the same span."
 //   npm run generate -- --title "Sine wave" --insight "Raising the frequency squeezes more cycles into the same span."
 //   npm run bench -- [ids…]   each existing viz's title and insight as the brief, the viz itself left out of the examples
 //
@@ -38,6 +39,7 @@ const { values: options, positionals } = parseArgs({
   },
 });
 const endpoint = process.env.VIZ_OLLAMA_URL ?? 'http://localhost:11434';
+const viewer = process.env.VIZ_DRAFTS_URL ?? 'http://localhost:4321/drafts/';
 // Ollama reloads a model whenever num_ctx changes, so it stays at this floor unless a prompt needs more.
 const numCtx = 16384, numPredict = 6144;
 const drafts = new URL('drafts/', root);
@@ -173,7 +175,8 @@ async function generate(brief, check, { bench = false } = {}) {
     const shown = `drafts/${folder.pathname.slice(drafts.pathname.length)}`;
     await writeFile(new URL('result.json', folder), JSON.stringify({ ...result, stats, seconds }, null, 2));
     await appendFile(new URL('runs.jsonl', drafts), JSON.stringify({
-      runId, at: new Date().toISOString(), model: options.model, bench, id: brief.id, attempt, examples: exampleIds,
+      runId, at: new Date().toISOString(), model: options.model, bench, id: brief.id, attempt, folder: folder.pathname.slice(drafts.pathname.length, -1),
+      title: brief.title, insight: brief.insight, notes: brief.notes, examples: exampleIds,
       tier: result.tier, problems: result.problems, typeErrors: result.typeErrors.slice(0, 12), seconds, ...stats,
     }) + '\n');
     console.log(`  ${brief.id} attempt ${attempt}: ${result.tier} in ${seconds} s, ${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s` +
@@ -221,7 +224,8 @@ if (options.bench) {
   console.log(`\n| viz | tier | attempts | seconds |\n|---|---|---|---|`);
   for (const result of results) console.log(`| ${result.id} | ${result.tier} | ${result.attempt} | ${result.seconds} |`);
   console.log(`\n${tiers.map(tier => `${tier}: ${results.filter(result => result.tier === tier).length}/${results.length}`).join(', ')}`);
+  console.log(`Compare each with its original: ${viewer} (mise run drafts)`);
 } else {
   const [result] = results;
-  console.log(`\nBest: ${result.tier}, ${result.folder}\nReview it, then: mkdir vizzes/${result.id} && cp ${result.folder}viz.* vizzes/${result.id}/ && npm run catalog`);
+  console.log(`\nBest: ${result.tier}, ${result.folder}\nReview and promote it: ${viewer}#${runId}_${result.id} (mise run drafts)`);
 }

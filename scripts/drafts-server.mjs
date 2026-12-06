@@ -1,0 +1,177 @@
+// The data behind the drafts viewer at /drafts/, served by `astro dev` only
+// (astro.config.mjs). It reads what scripts/generate.mjs left in drafts/:
+//   GET  /__drafts/api/list                  every draft (one brief in one run), newest first
+//   GET  /__drafts/api/draft?key=<run>_<id>  one draft's attempts, files and checks, and the viz it may replace
+//   GET  /__drafts/frames/<folder>/frame.html an attempt's built frame
+//   POST /__drafts/api/review {key, folder, verdict, note}  appends to drafts/reviews.jsonl
+//   POST /__drafts/api/promote {folder}      copies an attempt's viz.* into vizzes/<id>/, then writes the catalog
+import { existsSync } from 'node:fs';
+import { appendFile, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { parse } from 'yaml';
+import { catalog } from './catalog.mjs';
+import { idPattern, loadContent, readViz, root } from './content.mjs';
+import { files } from './draft.mjs';
+
+const drafts = new URL('drafts/', root);
+const folderPattern = /^([\w-]+?)_([a-z0-9-]+)_(\d+)$/;
+const verdicts = ['yes', 'partly', 'no'];
+
+/** @typedef {{ runId: string, id: string, attempt: number, folder?: string, at: string, model: string, bench?: boolean,
+ *   title?: string, insight?: string, notes?: string, examples?: string[], tier: string, problems: string[], typeErrors: string[],
+ *   seconds: number, promptTokens?: number, outputTokens?: number, tokensPerSecond?: number }} Attempt */
+
+/** @param {string} name @returns {Promise<any[]>} */
+async function lines(name) {
+  const text = await readFile(new URL(name, drafts), 'utf8').catch(() => '');
+  return text.split('\n').filter(Boolean).flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } });
+}
+
+/** Attempts grouped by draft, oldest attempt first. */
+async function draftsByKey() {
+  /** @type {Map<string, Attempt[]>} */
+  const byKey = new Map();
+  for (const attempt of /** @type {Attempt[]} */ (await lines('runs.jsonl'))) {
+    attempt.folder ??= `${attempt.runId}_${attempt.id}_${attempt.attempt}`;
+    const key = `${attempt.runId}_${attempt.id}`;
+    byKey.set(key, [...byKey.get(key) ?? [], attempt]);
+  }
+  // Runs from before the brief was logged: take it from the draft's viz.yml.
+  for (const attempts of byKey.values()) {
+    const first = attempts[0];
+    if (first.title) continue;
+    const yml = await readFile(new URL(`${first.folder}/viz.yml`, drafts), 'utf8').catch(() => '');
+    try {
+      const data = parse(yml);
+      first.title = typeof data?.title === 'string' ? data.title : undefined;
+      first.insight = typeof data?.insight === 'string' ? data.insight : undefined;
+    } catch { /* an unreadable viz.yml leaves the id as the title */ }
+  }
+  return byKey;
+}
+
+/** The latest review of each draft. */
+async function reviews() {
+  return new Map((await lines('reviews.jsonl')).map(review => [review.key, review]));
+}
+
+const tiers = ['broken', 'starts', 'passes', 'typed'];
+/** The attempt with the best tier; the latest of equals, since a repair usually comes closer. @param {Attempt[]} attempts */
+const best = attempts => attempts.reduce((a, b) => tiers.indexOf(b.tier) >= tiers.indexOf(a.tier) ? b : a);
+
+async function list() {
+  const reviewed = await reviews();
+  const byKey = await draftsByKey();
+  return [...byKey].map(([key, attempts]) => {
+    const first = attempts[0];
+    return {
+      key, runId: first.runId, id: first.id, at: first.at, model: first.model, bench: !!first.bench,
+      title: first.title ?? first.id, insight: first.insight ?? '',
+      best: best(attempts).folder, tier: best(attempts).tier,
+      built: existsSync(new URL(`${best(attempts).folder}/frame.html`, drafts)),
+      seconds: attempts.reduce((sum, attempt) => sum + attempt.seconds, 0),
+      attempts: attempts.map(attempt => ({ folder: attempt.folder, tier: attempt.tier, seconds: attempt.seconds })),
+      review: reviewed.get(key) ?? null,
+    };
+  }).sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/** @param {string} key */
+async function draft(key) {
+  const attempts = (await draftsByKey()).get(key);
+  if (!attempts) return;
+  const { nodes } = await loadContent();
+  const first = attempts[0];
+  /** @type {Record<string, string>} */
+  let previous = {};
+  const detailed = [];
+  for (const attempt of attempts) {
+    const folder = new URL(`${attempt.folder}/`, drafts);
+    /** @type {Record<string, string>} */
+    const texts = {};
+    for (const name of files) {
+      const text = await readFile(new URL(name, folder), 'utf8').catch(() => undefined);
+      if (text !== undefined) texts[name] = text;
+    }
+    const viz = existsSync(new URL('viz.yml', folder)) ? await readViz(folder, attempt.id, []) : undefined;
+    detailed.push({
+      folder: attempt.folder, attempt: attempt.attempt, tier: attempt.tier, problems: attempt.problems, typeErrors: attempt.typeErrors,
+      seconds: attempt.seconds, promptTokens: attempt.promptTokens, outputTokens: attempt.outputTokens, tokensPerSecond: attempt.tokensPerSecond,
+      viz: viz?.node ?? null, built: existsSync(new URL('frame.html', folder)),
+      files: texts, changed: files.filter(name => texts[name] !== undefined && texts[name] !== previous[name]),
+      reply: await readFile(new URL('reply.md', folder), 'utf8').catch(() => ''),
+    });
+    previous = texts;
+  }
+  return {
+    key, runId: first.runId, id: first.id, at: first.at, model: first.model, bench: !!first.bench,
+    title: first.title ?? first.id, insight: first.insight ?? '', notes: first.notes ?? '', examples: first.examples ?? [],
+    attempts: detailed, best: best(attempts).folder,
+    original: nodes.find(node => node.kind === 'viz' && node.id === first.id) ?? null,
+    review: (await reviews()).get(key) ?? null,
+  };
+}
+
+/** @param {string} folderName */
+async function promote(folderName) {
+  const match = folderPattern.exec(folderName);
+  if (!match) throw Object.assign(new Error('Not a draft folder.'), { status: 400 });
+  const id = match[2];
+  if (!idPattern.test(id)) throw Object.assign(new Error(`"${id}" is not an id.`), { status: 400 });
+  const target = new URL(`vizzes/${id}/`, root);
+  if (existsSync(target)) throw Object.assign(new Error(`vizzes/${id}/ exists already.`), { status: 409 });
+  const folder = new URL(`${folderName}/`, drafts);
+  await mkdir(target);
+  for (const name of files) {
+    if (existsSync(new URL(name, folder))) await copyFile(new URL(name, folder), new URL(name, target));
+  }
+  try {
+    await writeFile(new URL('vizzes/INDEX.md', root), await catalog());
+  } catch (error) {
+    return { path: `vizzes/${id}/`, warning: `Copied, but the catalog was not written: ${/** @type {Error} */ (error).message}` };
+  }
+  return { path: `vizzes/${id}/` };
+}
+
+/** @param {import('node:http').IncomingMessage} request */
+async function body(request) {
+  let text = '';
+  for await (const chunk of request) text += chunk;
+  return JSON.parse(text || '{}');
+}
+
+/**
+ * Connect middleware for Vite's dev server.
+ * @returns {(request: import('node:http').IncomingMessage, response: import('node:http').ServerResponse, next: () => void) => void}
+ */
+export function draftsMiddleware() {
+  return (request, response, next) => {
+    const url = new URL(request.url ?? '/', 'http://localhost');
+    if (!url.pathname.startsWith('/__drafts/')) return next();
+    const json = (/** @type {number} */ status, /** @type {unknown} */ data) => {
+      response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(data));
+    };
+    (async () => {
+      const frame = /^\/__drafts\/frames\/([^/]+)\/frame\.html$/.exec(url.pathname);
+      if (frame && folderPattern.test(frame[1])) {
+        const html = await readFile(new URL(`${frame[1]}/frame.html`, drafts)).catch(() => undefined);
+        if (!html) return json(404, { error: 'No frame: the draft did not build.' });
+        response.writeHead(200, { 'content-type': 'text/html' }).end(html);
+      } else if (url.pathname === '/__drafts/api/list' && request.method === 'GET') {
+        json(200, { drafts: await list() });
+      } else if (url.pathname === '/__drafts/api/draft' && request.method === 'GET') {
+        const found = await draft(url.searchParams.get('key') ?? '');
+        found ? json(200, found) : json(404, { error: 'No such draft.' });
+      } else if (url.pathname === '/__drafts/api/review' && request.method === 'POST') {
+        const { key, folder, verdict, note } = await body(request);
+        if (typeof key !== 'string' || !verdicts.includes(verdict)) return json(400, { error: `verdict must be ${verdicts.join(', ')}` });
+        const review = { key, folder: String(folder ?? ''), verdict, note: String(note ?? '').slice(0, 2000), at: new Date().toISOString() };
+        await appendFile(new URL('reviews.jsonl', drafts), JSON.stringify(review) + '\n');
+        json(200, review);
+      } else if (url.pathname === '/__drafts/api/promote' && request.method === 'POST') {
+        json(200, await promote(String((await body(request)).folder ?? '')));
+      } else {
+        json(404, { error: 'Not found.' });
+      }
+    })().catch(error => json(error.status ?? 500, { error: error.message }));
+  };
+}

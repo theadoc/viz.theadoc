@@ -1,0 +1,10 @@
+---
+// The drafts viewer, /drafts/. astro.config.mjs adds this route in `astro dev`
+// only, so it is never built into the site. See doc/drafts.md.
+import { Drafts } from '../../app/Drafts.tsx';
+import Base from '../layouts/Base.astro';
+---
+<Base title="Drafts · viz.theadoc">
+  <meta slot="head" name="robots" content="noindex">
+  <Drafts client:only="react" />
+</Base>
