@@ -10,7 +10,8 @@
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
     "previews": "node scripts/previews.mjs",
-    "catalog": "node scripts/catalog.mjs"
+    "catalog": "node scripts/catalog.mjs",
+    "new": "node scripts/new-viz.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
