@@ -27,7 +27,7 @@ Gain visual intuition for just about anything. A static site that shows a graph 
 
 - `npm run check`: content schemas, parameter declarations and links; TypeScript.
 - `npm test`: the shared logic in app/.
-- `npm run build && npm run smoke`: every viz in headless Chrome (`CHROME_PATH` to override), then the host.
+- `npm run build && npm run smoke`: every viz in headless Chrome (`CHROME_PATH` to override), then the host and the pages. The build also takes the pictures of the questions' graphs.
 
 ## Access
 

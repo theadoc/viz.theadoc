@@ -5,3 +5,4 @@ public/previews/
 .astro/
 public/graph.json
 *.tsbuildinfo
+.cache/

@@ -156,7 +156,16 @@ async function checkHost(page) {
   const questions = graph.nodes.filter(node => node.kind === 'question');
   await page.goto(`${origin}/`);
   for (const question of questions) {
-    if (!await page.locator(`a[href="/q/${question.id}/"]`).count()) problems.push(`the index does not link ${question.id}`);
+    const card = page.locator(`a[href="/q/${question.id}/"]`);
+    if (!await card.count()) {
+      problems.push(`the index does not link ${question.id}`);
+      continue;
+    }
+    const image = card.locator('img');
+    await image.scrollIntoViewIfNeeded();
+    if (!await image.evaluate(element => /** @type {HTMLImageElement} */ (element).decode().then(() => true, () => false))) {
+      problems.push(`the index has no picture of ${question.id}'s graph`);
+    }
   }
   for (const question of questions) {
     await page.goto(`${origin}/q/${question.id}/`);
