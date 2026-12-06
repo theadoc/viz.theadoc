@@ -2,7 +2,7 @@ import {
   Background, Controls, MarkerType, MiniMap, Panel, ReactFlow, useNodesInitialized, useNodesState, useReactFlow,
   type Edge,
 } from '@xyflow/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { filterEdges, neighbourhood, type Graph as GraphData, type GraphEdge } from './graph.ts';
 import { layout } from './layout.ts';
 import { QuestionNode, type QuestionFlowNode } from './nodes/QuestionNode.tsx';
@@ -43,9 +43,12 @@ type Props = {
   onFocus: (id?: string) => void;
   /** A still picture for a preview: every frame loads, no controls, and `data-ready` once all have drawn. */
   preview?: boolean;
+  /** No controls, minimap or settings: only the graph and `children`. */
+  bare?: boolean;
+  children?: ReactNode;
 };
 
-export function Graph({ graph, focus: wanted, onFocus, preview = false }: Props) {
+export function Graph({ graph, focus: wanted, onFocus, preview = false, bare = preview, children }: Props) {
   const flow = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(useMemo(() => flowNodes(graph), [graph]));
   const initialized = useNodesInitialized();
@@ -109,7 +112,7 @@ export function Graph({ graph, focus: wanted, onFocus, preview = false }: Props)
       proOptions={{ hideAttribution: false }}
     >
       <Background color="#e2e3da" gap={24} />
-      {!preview && <>
+      {!bare && <>
       <Controls showInteractive={false} />
       <MiniMap pannable zoomable nodeColor={node => node.type === 'question' ? '#2a5c47' : '#cfd3c7'} />
       <Panel position="top-right" className="grid gap-1 rounded-lg border border-line bg-surface/95 p-2 text-xs shadow-sm">
@@ -124,6 +127,7 @@ export function Graph({ graph, focus: wanted, onFocus, preview = false }: Props)
         </label>
       </Panel>
       </>}
+      {children}
     </ReactFlow>
     </EagerContext>
     </PlacedContext>

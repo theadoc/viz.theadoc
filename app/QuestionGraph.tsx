@@ -1,6 +1,6 @@
-// A question's graph: the question, its answers and everything they build on.
-// With ?preview it fills the window as a still picture for the index page.
-import { ReactFlowProvider } from '@xyflow/react';
+// A question's page: its graph fills the window, with one button back to the index.
+// With ?preview it is a still picture for the index page, without the button.
+import { Panel, ReactFlowProvider } from '@xyflow/react';
 import { useMemo, useState } from 'react';
 import { Graph } from './Graph.tsx';
 import type { Graph as GraphData, VizNode } from './graph.ts';
@@ -13,9 +13,18 @@ export function QuestionGraph({ graph }: { graph: GraphData }) {
   return (
     <StoreContext value={store}>
       <ReactFlowProvider>
-        <div className={preview ? 'fixed inset-0 z-50 bg-paper' : 'h-full'}>
-          <Graph graph={graph} focus={focus} onFocus={setFocus} preview={preview} />
-        </div>
+        <Graph graph={graph} focus={focus} onFocus={setFocus} preview={preview} bare>
+          {!preview && (
+            <Panel position="top-left">
+              <a
+                href="/" aria-label="Back to the questions" title="Back to the questions"
+                className="grid size-12 place-items-center rounded-full bg-accent text-xl text-white no-underline shadow-lg hover:brightness-110"
+              >
+                ←
+              </a>
+            </Panel>
+          )}
+        </Graph>
       </ReactFlowProvider>
     </StoreContext>
   );

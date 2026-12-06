@@ -28,7 +28,7 @@ Two nodes have at most one edge. Links between the same pair, from either file, 
 Astro builds one static page per address from `graph.json` (`src/pages/`, `src/content.ts`). Each page carries its content as plain HTML, so search engines read it without running anything; the live parts are React islands from `app/`.
 
 - `/`: every question, with a picture of its graph. `scripts/previews.mjs` takes these in headless Chrome from `/q/<id>/?preview` once the pages are built, and takes one again only when the page or one of its frames changed. The same picture is the page's `og:image`.
-- `/q/<id>/`: a question, its graph and a list of its vizzes. The graph holds what the question reaches by following arrows (`reachable` in `app/graph.ts`): its answers and everything they build on.
+- `/q/<id>/`: a question's graph, filling the window, with one button back to `/`. The graph holds what the question reaches by following arrows (`reachable` in `app/graph.ts`): its answers and everything they build on.
 - `/v/<id>/?…`: one viz with its form, its values in the query, and links to what it answers, builds on and is needed by.
 - `/map/#/n/<id>?…`: every node on one canvas, centred on a node, with its values. Old `#/n/` and `#/v/` addresses on `/` lead here and to `/v/<id>/`.
 
