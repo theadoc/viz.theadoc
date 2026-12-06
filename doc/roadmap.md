@@ -28,8 +28,9 @@ Sources, as of 2026-12-06: `../theadoc/doc/internal/view-generation.md` and `vie
   - tiers broken, starts, passes and typed;
   - one line per attempt in `drafts/runs.jsonl`.
 - **A benchmark.** `npm run bench`: each existing viz's title and insight as a brief, with the viz left out of its own examples.
+- **A viewer.** `/drafts/` in dev (doc/drafts.md) shows each draft as the site would, beside its original for a bench, with a review whose notes stay with the run, and promotion into vizzes/.
 
-Not built: the typing codemod, embeddings in retrieval, arms and a dashboard to compare them, time budgets, and everything under "Planned there" below.
+Not built: the typing codemod, embeddings in retrieval, arms to compare in one run, time budgets, and everything under "Planned there" below.
 
 ## Learnings from theadoc
 
@@ -50,7 +51,7 @@ Planned there, not yet measured:
 - **Screenshots in repairs.** A vision model may fix faults that text diagnostics never name: overlapping labels, an empty canvas, a plot off screen.
 - **A tool loop instead of one shot plus repairs.** The model gets `write_file`, `read_file`, `check` and `preview(actions)`, as in `../schule.theadoc/src/mcp.rs`, with a contract that teaches testing (`../schule.theadoc/web/contract.md`).
 - **Repairs per block.** A repair returns only the failing block, so it cannot break one that worked.
-- **A usefulness rubric.** Drafts that load and type-check can still be useless (`../schule.theadoc/explore/RUBRIC.md`). Here, the open question is whether the viz shows its insight. That needs a vision model or a person, and a short review form whose notes stay with the run.
+- **A usefulness rubric.** Drafts that load and type-check can still be useless (`../schule.theadoc/explore/RUBRIC.md`). Here, the open question is whether the viz shows its insight. The viewer's review form asks a person; a vision model could answer the same question.
 
 ## Setup on the development machine
 

@@ -1,0 +1,61 @@
+# Drafts: vizzes from local models
+
+A local model in Ollama writes a viz from a title and an insight. `scripts/generate.mjs` checks each draft as the site checks a real viz and sends the problems back for repairs. The drafts viewer then shows the result the way the site would.
+
+## Quick start
+
+```sh
+mise run draft "Pendulum period" "A longer pendulum swings more slowly, whatever its weight."
+mise run drafts          # open the viewer at http://localhost:4321/drafts/
+```
+
+`mise run draft` takes these options:
+
+| Option | Meaning |
+|---|---|
+| `-m`, `--model <model>` | Any model Ollama has; `VIZ_MODEL`, or `qwen4-q3` by default. |
+| `--notes "<hints>"` | Hints for the model, such as what to draw. |
+| `--id <id>` | The viz's id; made from the title by default. |
+| `--repairs <n>` | Repairs after the first draft; 2 by default. |
+
+`mise run bench [ids…] [--model m] [--repairs n]` generates each named viz, or every viz, from its own title and insight. The viz itself is left out of the examples, so each draft can be compared with the viz it imitates.
+
+Both tasks start the dev server in the background (`npx astro dev stop` stops it), so the viewer is ready. Ollama must be running (`ollama serve`). `VIZ_OLLAMA_URL` points elsewhere, and `VIZ_DRAFTS_URL` changes the viewer address that the tasks print. Without mise, use `npm run generate -- --title … --insight …` and `npm run bench -- [ids…]`.
+
+## What a run does
+
+1. **Prompt.** The prompt holds:
+   - doc/contract.md;
+   - the ids and titles of the vizzes a draft may link to;
+   - the lib/ table of vizzes/INDEX.md;
+   - the two vizzes whose title, insight and tags share the most words with the brief, as examples.
+2. **Reply.** The model replies with fenced blocks named `viz.yml`, `viz.html`, `viz.css` and `viz.js`.
+3. **Checks.** Each attempt is checked in this order:
+   1. viz.yml and its links;
+   2. the build;
+   3. the browser checks of `npm run smoke`, including the parameter probe;
+   4. `tsc`.
+4. **Tier.** Each attempt gets a tier:
+
+   | Tier | Meaning |
+   |---|---|
+   | broken | It does not build or start, or it reports errors. |
+   | starts | It runs, but fails a check. |
+   | passes | It passes every check but TypeScript. |
+   | typed | It passes every check. |
+
+5. **Repairs.** Until a draft is `typed` or the repairs run out, the problems go back to the model. It answers with only the files it changes.
+
+Each attempt is a folder, `drafts/<run>_<id>_<attempt>/`. It holds the viz files, the built `frame.html`, the model's `reply.md` and `result.json`. Each attempt also adds one line to `drafts/runs.jsonl`: the brief, model, examples, tier, problems, tokens, tokens per second and seconds. `drafts/` is not committed.
+
+## The viewer
+
+`/drafts/` exists only under `astro dev`: `astro.config.mjs` adds the route and `scripts/drafts-server.mjs` serves its data. It is never built into the site.
+
+- **The list.** Every draft (one brief in one run) is a card, newest first. A card shows a live thumbnail of its best attempt and a tier badge per attempt. You can filter by model, best tier and review. The list refreshes every 5 s, so drafts appear while a run goes on.
+- **A draft, at `/drafts/#<run>_<id>`.**
+  - The best attempt shows in the same component as `/v/<id>/`, with its form and presets. Tabs switch to the other attempts.
+  - A bench draft sits beside its original.
+  - Below it are the checks' problems, the tokens and the files. Files a repair changed are marked, and the model's raw reply is there too.
+- **Review.** "Does it show the insight?" takes *shows it*, *partly* or *does not*, and a note. Reviews go to `drafts/reviews.jsonl`, and the latest one per draft counts. The checks cannot judge this; the reviews are the start of the usefulness rubric in doc/roadmap.md.
+- **Promote.** Copies the shown attempt's `viz.*` into `vizzes/<id>/` and writes the catalog. The dev server rebuilds it at once, so `/v/<id>/` works. From there it is an ordinary viz: fix what the checks or your review found, link it from its questions, run `npm run check`, and commit. Promoting refuses an id that exists.

@@ -8,3 +8,36 @@ run = "npm run dev"
 [tasks.build]
 description = "Check the content and build the static site into dist/"
 run = "npm run build"
+
+[tasks.drafts]
+description = "Serve the site in the background and open the drafts viewer"
+run = '''
+npm run dev --silent >/dev/null
+echo "Drafts: http://localhost:4321/drafts/ (stop the server with: npx astro dev stop)"
+command -v xdg-open >/dev/null && xdg-open http://localhost:4321/drafts/ >/dev/null 2>&1 || true
+'''
+
+[tasks.draft]
+description = "Generate a viz draft with a local model in Ollama, and show it in the drafts viewer"
+usage = '''
+arg "<title>" help="The viz's title, such as \"Sine wave\""
+arg "<insight>" help="The one sentence it shows, ending in a full stop"
+flag "-m --model <model>" help="The Ollama model; VIZ_MODEL or qwen4-q3 by default"
+flag "--notes <notes>" help="Hints for the model, such as what to draw"
+flag "--id <id>" help="The viz's id; from the title by default"
+flag "--repairs <n>" help="How many repairs after the first draft; 2 by default"
+'''
+run = '''
+npm run dev --silent >/dev/null
+echo "Watch the drafts come in at http://localhost:4321/drafts/"
+node scripts/generate.mjs --title "$usage_title" --insight "$usage_insight" \
+  ${usage_model:+--model "$usage_model"} ${usage_notes:+--notes "$usage_notes"} \
+  ${usage_id:+--id "$usage_id"} ${usage_repairs:+--repairs "$usage_repairs"}
+'''
+
+[tasks.bench]
+description = "Generate every viz, or the ones named, from its title and insight: mise run bench [ids…] [--model m]"
+run = '''
+npm run dev --silent >/dev/null
+node scripts/generate.mjs --bench
+'''
