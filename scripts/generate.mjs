@@ -16,6 +16,7 @@ import { randomBytes } from 'node:crypto';
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 import { parseArgs } from 'node:util';
+import { parse as parseYaml } from 'yaml';
 import { problems as graphProblems } from '../app/graph.ts';
 import { buildErrors, buildFrame } from './build-vizzes.mjs';
 import { idPattern, loadContent, readViz, root, rootPath } from './content.mjs';
@@ -32,12 +33,17 @@ const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     bench: { type: 'boolean' },
+    reply: { type: 'string' },
     model: { type: 'string', default: process.env.VIZ_MODEL ?? 'qwen4-q3' },
     title: { type: 'string' }, insight: { type: 'string' }, notes: { type: 'string' }, id: { type: 'string' },
     examples: { type: 'string', default: '2' }, repairs: { type: 'string', default: '2' },
     temperature: { type: 'string', default: '0.7' }, timeout: { type: 'string', default: '900' },
   },
 });
+if (options.reply !== undefined && options.bench) throw new Error('--reply cannot be used with --bench.');
+const importedReply = options.reply === undefined ? undefined : await readFile(options.reply, 'utf8');
+const importedFiles = importedReply === undefined ? undefined : parseFiles(importedReply.replace(/\r\n/g, '\n'));
+const model = options.reply === undefined ? options.model : 'imported';
 const endpoint = process.env.VIZ_OLLAMA_URL ?? 'http://localhost:11434';
 const viewer = process.env.VIZ_DRAFTS_URL ?? 'http://localhost:4321/drafts/';
 // Ollama reloads a model whenever num_ctx changes, so it stays at this floor unless a prompt needs more.
@@ -154,7 +160,9 @@ async function judge(folder, brief, draft, check, others) {
 async function generate(brief, check, { bench = false } = {}) {
   const others = vizzes.filter(viz => viz.id !== brief.id);
   const candidates = others.map(viz => ({ id: viz.id, text: [viz.title, viz.insight, ...viz.tags].join('\n') }));
-  const exampleIds = rankExamples(`${brief.title}\n${brief.insight}\n${brief.notes ?? ''}`, candidates, { count: Number(options.examples) });
+  const exampleIds = importedReply === undefined
+    ? rankExamples(`${brief.title}\n${brief.insight}\n${brief.notes ?? ''}`, candidates, { count: Number(options.examples) })
+    : [];
   const examples = await Promise.all(exampleIds.map(async id => ({ id, files: await filesOf(id) })));
   const messages = buildMessages({ contract, brief, examples, vizzes: others, lib });
   /** @type {Files} */
@@ -162,27 +170,32 @@ async function generate(brief, check, { bench = false } = {}) {
   /** @type {{ tier: Tier, folder: string, attempt: number } | undefined} */
   let best;
   const started = Date.now();
-  for (let attempt = 1; attempt <= 1 + Number(options.repairs); attempt++) {
+  const attempts = importedReply === undefined ? 1 + Number(options.repairs) : 1;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     const folder = new URL(`${runId}_${brief.id}_${attempt}/`, drafts);
     await mkdir(folder, { recursive: true });
     const callStart = Date.now();
-    const { reply, stats } = await chat(messages);
+    const { reply, stats } = importedReply === undefined
+      ? await chat(messages)
+      : { reply: importedReply, stats: {} };
     const seconds = Math.round((Date.now() - callStart) / 1000);
     await writeFile(new URL('reply.md', folder), reply);
-    draft = attempt === 1 ? parseFiles(reply) : mergeFiles(draft, parseFiles(reply));
+    const parsed = importedFiles ?? parseFiles(reply);
+    draft = attempt === 1 ? parsed : mergeFiles(draft, parsed);
     for (const [name, text] of Object.entries(draft)) await writeFile(new URL(name, folder), text);
     const result = await judge(folder, brief, draft, check, others);
     const shown = `drafts/${folder.pathname.slice(drafts.pathname.length)}`;
     await writeFile(new URL('result.json', folder), JSON.stringify({ ...result, stats, seconds }, null, 2));
     await appendFile(new URL('runs.jsonl', drafts), JSON.stringify({
-      runId, at: new Date().toISOString(), model: options.model, bench, id: brief.id, attempt, folder: folder.pathname.slice(drafts.pathname.length, -1),
+      runId, at: new Date().toISOString(), model, bench, id: brief.id, attempt, folder: folder.pathname.slice(drafts.pathname.length, -1),
       title: brief.title, insight: brief.insight, notes: brief.notes, examples: exampleIds,
       tier: result.tier, problems: result.problems, typeErrors: result.typeErrors.slice(0, 12), seconds, ...stats,
     }) + '\n');
-    console.log(`  ${brief.id} attempt ${attempt}: ${result.tier} in ${seconds} s, ${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s` +
+    const timing = importedReply === undefined ? ` in ${seconds} s, ${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s` : '';
+    console.log(`  ${brief.id} attempt ${attempt}: ${result.tier}${timing}` +
       (result.problems.length + result.typeErrors.length ? `; ${[...result.problems, ...result.typeErrors][0].slice(0, 160)}` : ''));
     if (!best || tiers.indexOf(result.tier) > tiers.indexOf(best.tier)) best = { tier: result.tier, folder: shown, attempt };
-    if (result.tier === 'typed') break;
+    if (result.tier === 'typed' || importedReply !== undefined) break;
     messages.push({ role: 'assistant', content: reply }, repairMessage([...result.problems, ...result.typeErrors], draft));
   }
   return { ...(/** @type {NonNullable<typeof best>} */ (best)), seconds: Math.round((Date.now() - started) / 1000) };
@@ -196,14 +209,24 @@ if (options.bench) {
   briefs = vizzes.filter(viz => !positionals.length || positionals.includes(viz.id))
     .map(viz => ({ id: viz.id, title: viz.title, insight: viz.insight }));
 } else {
-  if (!options.title || !options.insight) {
+  let { title, insight } = options;
+  if (importedFiles) {
+    const source = importedFiles['viz.yml'];
+    if (!source) throw new Error('The reply needs a fenced viz.yml block.');
+    const metadata = parseYaml(source);
+    if (typeof metadata?.title !== 'string' || typeof metadata?.insight !== 'string') {
+      throw new Error('The imported viz.yml needs a title and an insight.');
+    }
+    ({ title, insight } = metadata);
+  }
+  if (!title || !insight) {
     console.error('Usage: npm run generate -- --title "<Title>" --insight "<Insight sentence.>" [--id <id>] [--notes "<hints>"] [--model <model>]');
     process.exit(1);
   }
-  const id = options.id ?? options.title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const id = options.id ?? title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!idPattern.test(id)) throw new Error(`"${id}" is not an id: use lower-case words joined by hyphens.`);
   if (vizzes.some(viz => viz.id === id)) throw new Error(`vizzes/${id}/ exists already; pass another --id.`);
-  briefs = [{ id, title: options.title, insight: options.insight, notes: options.notes }];
+  briefs = [{ id, title, insight, notes: options.notes }];
 }
 
 await mkdir(drafts, { recursive: true });
@@ -213,7 +236,7 @@ const browser = await launch();
 const results = [];
 try {
   const { check } = await vizChecker(browser, origin);
-  console.log(`${options.model}, run ${runId}`);
+  console.log(`${model}, run ${runId}`);
   for (const brief of briefs) results.push({ id: brief.id, ...await generate(brief, check, { bench: options.bench }) });
 } finally {
   await browser.close();

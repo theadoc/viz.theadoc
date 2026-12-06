@@ -22,6 +22,19 @@ mise run drafts          # open the viewer at http://localhost:4321/drafts/
 
 Both tasks start the dev server in the background (`npx astro dev stop` stops it), so the viewer is ready. Ollama must be running (`ollama serve`). `VIZ_OLLAMA_URL` points elsewhere, and `VIZ_DRAFTS_URL` changes the viewer address that the tasks print. Without mise, use `npm run generate -- --title … --insight …` and `npm run bench -- [ids…]`.
 
+## Import a reply from Copilot
+
+Upload [SKILL.md](../skills/theadoc-viz/SKILL.md) as a personal skill where Copilot offers **Upload skill**. Ask it to create a viz from a title and an insight. If your Copilot surface offers runnable previews, you can also ask to try the interaction there.
+
+Copy the fenced source blocks into `reply.md`, or download that file from Copilot if available. Then run:
+
+```sh
+npm run generate -- --reply reply.md
+mise run drafts
+```
+
+The importer reads the title and insight from `viz.yml`, runs the local draft checks without Ollama, and prints the draft's viewer link. Use `--id <id>` to choose a different ID. Paste any diagnostics back into Copilot and import the complete revised reply as a new draft. Review the interaction before promoting it.
+
 ## What a run does
 
 1. **Prompt.** The prompt holds:
