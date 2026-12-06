@@ -11,7 +11,9 @@
     "smoke": "node scripts/smoke.mjs",
     "previews": "node scripts/previews.mjs",
     "catalog": "node scripts/catalog.mjs",
-    "new": "node scripts/new-viz.mjs"
+    "new": "node scripts/new-viz.mjs",
+    "generate": "node scripts/generate.mjs",
+    "bench": "node scripts/generate.mjs --bench"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

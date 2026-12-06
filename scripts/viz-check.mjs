@@ -99,7 +99,7 @@ export async function vizChecker(browser, origin) {
     const messages = await page.evaluate(() => /** @type {any} */ (window).messages);
     const failed = messages.find((/** @type {any} */ m) => m.type === 'viz:failed');
     if (failed) problems.push(`failed: ${failed.message}`);
-    if (errors.length) problems.push(`console errors: ${errors.join(' | ')}`);
+    if (errors.length) problems.push(`console errors: ${[...new Set(errors)].join(' | ')}`);
     return { problems, started: started && !failed && !errors.length };
   }
 

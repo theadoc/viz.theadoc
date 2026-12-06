@@ -1,0 +1,227 @@
+// Generates a viz with a local model through Ollama, checks each draft as
+// npm run check and npm run smoke check a viz, and repairs it from the
+// problems found. Drafts go to drafts/ (not committed); a person promotes one
+// by copying its viz.* files into vizzes/<id>/.
+//
+//   npm run generate -- --title "Sine wave" --insight "Raising the frequency squeezes more cycles into the same span."
+//   npm run bench -- [ids…]   each existing viz's title and insight as the brief, the viz itself left out of the examples
+//
+// Options: --model (VIZ_MODEL, default qwen4-q3), --id, --notes, --examples 2,
+// --repairs 2, --temperature 0.7, --timeout 900 (seconds per call).
+// Ollama runs at VIZ_OLLAMA_URL, by default http://localhost:11434.
+// Every attempt adds one line to drafts/runs.jsonl. See doc/roadmap.md.
+import { execFile } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import { parseArgs } from 'node:util';
+import { problems as graphProblems } from '../app/graph.ts';
+import { buildErrors, buildFrame } from './build-vizzes.mjs';
+import { idPattern, loadContent, readViz, root, rootPath } from './content.mjs';
+import { buildMessages, files, mergeFiles, parseFiles, rankExamples, repairMessage, tierOf, tiers } from './draft.mjs';
+import { launch, serve } from './serve.mjs';
+import { vizChecker } from './viz-check.mjs';
+
+/** @typedef {import('./draft.mjs').Files} Files */
+/** @typedef {import('./draft.mjs').Brief} Brief */
+/** @typedef {import('./draft.mjs').Tier} Tier */
+/** @typedef {import('../app/graph.ts').VizNode} VizNode */
+
+const { values: options, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    bench: { type: 'boolean' },
+    model: { type: 'string', default: process.env.VIZ_MODEL ?? 'qwen4-q3' },
+    title: { type: 'string' }, insight: { type: 'string' }, notes: { type: 'string' }, id: { type: 'string' },
+    examples: { type: 'string', default: '2' }, repairs: { type: 'string', default: '2' },
+    temperature: { type: 'string', default: '0.7' }, timeout: { type: 'string', default: '900' },
+  },
+});
+const endpoint = process.env.VIZ_OLLAMA_URL ?? 'http://localhost:11434';
+// Ollama reloads a model whenever num_ctx changes, so it stays at this floor unless a prompt needs more.
+const numCtx = 16384, numPredict = 6144;
+const drafts = new URL('drafts/', root);
+const tsc = new URL('node_modules/typescript/bin/tsc', root);
+const run = promisify(execFile);
+
+const contract = await readFile(new URL('doc/contract.md', root), 'utf8');
+const index = await readFile(new URL('vizzes/INDEX.md', root), 'utf8');
+const lib = index.slice(index.indexOf('## lib/')).replace('## lib/', '# lib/ modules');
+const content = await loadContent();
+if (content.problems.length) throw new Error(`Fix the content first (npm run check):\n- ${content.problems.join('\n- ')}`);
+const vizzes = /** @type {VizNode[]} */ (content.nodes.filter(node => node.kind === 'viz'));
+const runId = `${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}-${randomBytes(2).toString('hex')}`;
+
+/** @param {string} id @returns {Promise<Files>} */
+async function filesOf(id) {
+  /** @type {Files} */
+  const found = {};
+  for (const name of files) {
+    const text = await readFile(new URL(`vizzes/${id}/${name}`, root), 'utf8').catch(() => undefined);
+    if (text !== undefined) found[name] = text;
+  }
+  return found;
+}
+
+/**
+ * @param {Array<{ role: string, content: string }>} messages
+ * @returns {Promise<{ reply: string, stats: Record<string, number> }>}
+ */
+async function chat(messages) {
+  const characters = messages.reduce((total, message) => total + message.content.length, 0);
+  const num_ctx = Math.max(numCtx, Math.ceil((characters / 3 + numPredict) / 4096) * 4096);
+  const response = await fetch(new URL('/api/chat', endpoint), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: options.model, messages, stream: false, think: false,
+      options: { num_ctx, num_predict: numPredict, temperature: Number(options.temperature) },
+    }),
+    signal: AbortSignal.timeout(Number(options.timeout) * 1000),
+  }).catch(error => {
+    throw new Error(`Ollama at ${endpoint}: ${error.cause?.code ?? error.name}. Is it running (ollama serve)?`);
+  });
+  if (!response.ok) throw new Error(`Ollama: HTTP ${response.status} ${await response.text()}`);
+  const data = await response.json();
+  return {
+    reply: data.message?.content ?? '',
+    stats: {
+      num_ctx, promptTokens: data.prompt_eval_count ?? 0, outputTokens: data.eval_count ?? 0,
+      tokensPerSecond: data.eval_duration ? Math.round(data.eval_count / (data.eval_duration / 1e9) * 10) / 10 : 0,
+    },
+  };
+}
+
+/** Type errors in a draft, from tsc with a config next to it. @param {URL} folder */
+async function typeErrors(folder) {
+  await writeFile(new URL('tsconfig.json', folder), JSON.stringify({
+    extends: '../../tsconfig.json', include: ['viz.js'], compilerOptions: { types: [] },
+  }));
+  const shown = folder.pathname.slice(new URL(root).pathname.length);
+  try {
+    await run(process.execPath, [tsc.pathname, '--noEmit', '-p', `${shown}tsconfig.json`], { cwd: rootPath });
+    return [];
+  } catch (error) {
+    const output = /** @type {{ stdout?: string }} */ (error).stdout ?? String(error);
+    return output.split('\n').filter(line => line.includes('error TS')).map(line => line.replaceAll(shown, '').trim());
+  }
+}
+
+/**
+ * Checks one draft: viz.yml and its links, the build, the browser checks, tsc.
+ * @param {URL} folder
+ * @param {Brief} brief
+ * @param {Files} draft
+ * @param {(viz: VizNode, src: string) => Promise<{ problems: string[], started: boolean }>} check
+ * @param {VizNode[]} others the vizzes a draft may link to
+ */
+async function judge(folder, brief, draft, check, others) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const name of ['viz.yml', 'viz.js']) if (!draft[/** @type {'viz.yml'} */ (name)]) problems.push(`${name} is missing.`);
+  const read = draft['viz.yml'] && draft['viz.js'] ? await readViz(folder, brief.id, problems) : undefined;
+  const local = (/** @type {string} */ problem) => problem.replace(folder.pathname.slice(new URL(root).pathname.length), '');
+  if (!read) return { tier: tierOf({ built: false, started: false, problems: 1, typeErrors: 0 }), problems: problems.map(local), typeErrors: [] };
+  const questions = content.nodes.filter(node => node.kind === 'question');
+  problems.push(...graphProblems([...others, ...questions, read.node]).filter(problem => problem.startsWith(`${brief.id}:`)));
+  let built = false;
+  try {
+    await writeFile(new URL('frame.html', folder), await buildFrame({ folder, viz: read.node, libraries: read.libraries }));
+    built = true;
+  } catch (error) {
+    problems.push(`build: ${buildErrors(error)}`);
+  }
+  let started = false;
+  if (built) {
+    const result = await check(read.node, `${folder.pathname.slice(drafts.pathname.length)}frame.html`);
+    problems.push(...result.problems);
+    started = result.started;
+  }
+  const types = built ? await typeErrors(folder) : [];
+  return {
+    tier: tierOf({ built, started, problems: problems.length, typeErrors: types.length }),
+    problems: problems.map(local), typeErrors: types,
+  };
+}
+
+/**
+ * Generates one viz, repairing it up to --repairs times. Returns the best attempt.
+ * @param {Brief} brief
+ * @param {Awaited<ReturnType<typeof vizChecker>>['check']} check
+ * @param {{ bench?: boolean }} [mode]
+ */
+async function generate(brief, check, { bench = false } = {}) {
+  const others = vizzes.filter(viz => viz.id !== brief.id);
+  const candidates = others.map(viz => ({ id: viz.id, text: [viz.title, viz.insight, ...viz.tags].join('\n') }));
+  const exampleIds = rankExamples(`${brief.title}\n${brief.insight}\n${brief.notes ?? ''}`, candidates, { count: Number(options.examples) });
+  const examples = await Promise.all(exampleIds.map(async id => ({ id, files: await filesOf(id) })));
+  const messages = buildMessages({ contract, brief, examples, vizzes: others, lib });
+  /** @type {Files} */
+  let draft = {};
+  /** @type {{ tier: Tier, folder: string, attempt: number } | undefined} */
+  let best;
+  const started = Date.now();
+  for (let attempt = 1; attempt <= 1 + Number(options.repairs); attempt++) {
+    const folder = new URL(`${runId}_${brief.id}_${attempt}/`, drafts);
+    await mkdir(folder, { recursive: true });
+    const callStart = Date.now();
+    const { reply, stats } = await chat(messages);
+    const seconds = Math.round((Date.now() - callStart) / 1000);
+    await writeFile(new URL('reply.md', folder), reply);
+    draft = attempt === 1 ? parseFiles(reply) : mergeFiles(draft, parseFiles(reply));
+    for (const [name, text] of Object.entries(draft)) await writeFile(new URL(name, folder), text);
+    const result = await judge(folder, brief, draft, check, others);
+    const shown = `drafts/${folder.pathname.slice(drafts.pathname.length)}`;
+    await writeFile(new URL('result.json', folder), JSON.stringify({ ...result, stats, seconds }, null, 2));
+    await appendFile(new URL('runs.jsonl', drafts), JSON.stringify({
+      runId, at: new Date().toISOString(), model: options.model, bench, id: brief.id, attempt, examples: exampleIds,
+      tier: result.tier, problems: result.problems, typeErrors: result.typeErrors.slice(0, 12), seconds, ...stats,
+    }) + '\n');
+    console.log(`  ${brief.id} attempt ${attempt}: ${result.tier} in ${seconds} s, ${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s` +
+      (result.problems.length + result.typeErrors.length ? `; ${[...result.problems, ...result.typeErrors][0].slice(0, 160)}` : ''));
+    if (!best || tiers.indexOf(result.tier) > tiers.indexOf(best.tier)) best = { tier: result.tier, folder: shown, attempt };
+    if (result.tier === 'typed') break;
+    messages.push({ role: 'assistant', content: reply }, repairMessage([...result.problems, ...result.typeErrors], draft));
+  }
+  return { ...(/** @type {NonNullable<typeof best>} */ (best)), seconds: Math.round((Date.now() - started) / 1000) };
+}
+
+/** @type {Brief[]} */
+let briefs;
+if (options.bench) {
+  const unknown = positionals.filter(id => !vizzes.some(viz => viz.id === id));
+  if (unknown.length) throw new Error(`Unknown vizzes: ${unknown.join(', ')}`);
+  briefs = vizzes.filter(viz => !positionals.length || positionals.includes(viz.id))
+    .map(viz => ({ id: viz.id, title: viz.title, insight: viz.insight }));
+} else {
+  if (!options.title || !options.insight) {
+    console.error('Usage: npm run generate -- --title "<Title>" --insight "<Insight sentence.>" [--id <id>] [--notes "<hints>"] [--model <model>]');
+    process.exit(1);
+  }
+  const id = options.id ?? options.title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (!idPattern.test(id)) throw new Error(`"${id}" is not an id: use lower-case words joined by hyphens.`);
+  if (vizzes.some(viz => viz.id === id)) throw new Error(`vizzes/${id}/ exists already; pass another --id.`);
+  briefs = [{ id, title: options.title, insight: options.insight, notes: options.notes }];
+}
+
+await mkdir(drafts, { recursive: true });
+const { origin, close } = await serve(drafts);
+const browser = await launch();
+/** @type {Array<{ id: string, tier: Tier, folder: string, attempt: number, seconds: number }>} */
+const results = [];
+try {
+  const { check } = await vizChecker(browser, origin);
+  console.log(`${options.model}, run ${runId}`);
+  for (const brief of briefs) results.push({ id: brief.id, ...await generate(brief, check, { bench: options.bench }) });
+} finally {
+  await browser.close();
+  close();
+}
+
+if (options.bench) {
+  console.log(`\n| viz | tier | attempts | seconds |\n|---|---|---|---|`);
+  for (const result of results) console.log(`| ${result.id} | ${result.tier} | ${result.attempt} | ${result.seconds} |`);
+  console.log(`\n${tiers.map(tier => `${tier}: ${results.filter(result => result.tier === tier).length}/${results.length}`).join(', ')}`);
+} else {
+  const [result] = results;
+  console.log(`\nBest: ${result.tier}, ${result.folder}\nReview it, then: mkdir vizzes/${result.id} && cp ${result.folder}viz.* vizzes/${result.id}/ && npm run catalog`);
+}
