@@ -1,0 +1,9 @@
+#plot { font-size: 18px; font-variant-numeric: tabular-nums; }
+.grid, .prediction, .error { fill: none; vector-effect: non-scaling-stroke; }
+.grid { stroke: var(--line); }
+.prediction { stroke: var(--cool); stroke-width: 2; }
+.prediction-label { fill: var(--cool); font-size: 14px; }
+.tick, .point-label { fill: var(--muted); }
+.tick { text-anchor: end; dominant-baseline: central; }
+.point-label { text-anchor: middle; }
+.error { stroke: var(--warm); stroke-width: 2; stroke-dasharray: 4 3; }

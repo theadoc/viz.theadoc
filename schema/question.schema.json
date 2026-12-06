@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://viz.theadoc.de/schema/question.schema.json",
+  "title": "Question",
+  "description": "questions/<id>.yml: a question a learner might come with. See doc/graph.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title"],
+  "properties": {
+    "title": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "\\?$" },
+    "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "links": { "type": "array", "items": { "$ref": "viz.schema.json#/$defs/link" } }
+  }
+}

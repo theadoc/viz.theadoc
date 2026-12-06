@@ -1,0 +1,7 @@
+#grid path { stroke: var(--line); }
+#grid .axis { stroke: #a4aca8; }
+#grid text { font: 14px system-ui, sans-serif; fill: var(--muted); }
+#squares rect { fill: #f59a4e; fill-opacity: .27; stroke: #c86a26; }
+#plot.best #squares rect { fill: var(--accent); fill-opacity: .2; stroke: var(--accent); }
+#line { stroke: var(--cool); stroke-width: 2.8; }
+#points circle { fill: var(--ink); stroke: white; stroke-width: 1.4; }

@@ -1,0 +1,46 @@
+/* Shared by every viz frame. A viz fills its frame: the host gives it a fixed
+   box on the graph and the whole screen when enlarged. See doc/frame.md. */
+:root {
+  --ink: #22271f;
+  --muted: #5a6155;
+  --line: #e2e3da;
+  --paper: #ffffff;
+  --accent: #2a5c47;
+  --tint: #e6efe9;
+  --warm: #b4541b;
+  --cool: #2f6690;
+  --error: #a53131;
+  color: var(--ink);
+  font: 13px/1.35 system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--paper); }
+body { padding: 6px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+svg, canvas { display: block; }
+.viz-failed {
+  position: fixed; inset: auto 0 0; margin: 0; padding: 4px 8px;
+  background: var(--error); color: #fff; font-size: 12px;
+}
+
+/* Layout helpers. Most vizzes are a drawing that fills the frame, with a line
+   of readouts under it. */
+body { display: flex; flex-direction: column; gap: 4px; }
+.fill { flex: 1 1 auto; min-height: 0; width: 100%; }
+.readout {
+  margin: 0; text-align: center; font-variant-numeric: tabular-nums;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px;
+}
+.readout b { font-weight: 650; }
+.muted { color: var(--muted); }
+
+/* A draggable SVG handle: a <g class="handle"> with a circle and an optional label. */
+.handle { cursor: grab; touch-action: none; }
+.handle:active { cursor: grabbing; }
+.handle:focus-visible { outline: none; }
+.handle circle { fill: #fff; stroke: var(--cool); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.handle:focus-visible circle { stroke: var(--warm); stroke-width: 3; }
+.handle text { fill: var(--ink); text-anchor: middle; dominant-baseline: central; font-weight: 600; pointer-events: none; }

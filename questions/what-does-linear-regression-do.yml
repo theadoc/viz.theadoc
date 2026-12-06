@@ -1,0 +1,5 @@
+title: What does linear regression do?
+tags: [statistics, regression]
+links:
+  - { to: linear-regression, type: prerequisite, weight: 1 }
+  - { to: squared-errors, type: prerequisite, weight: 0.5 }

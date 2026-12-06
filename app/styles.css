@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@theme {
+  --color-paper: #f8f7f1;
+  --color-surface: #ffffff;
+  --color-line: #e2e3da;
+  --color-ink: #22271f;
+  --color-muted: #5a6155;
+  --color-accent: #2a5c47;
+  --color-tint: #e6efe9;
+  --color-error: #a53131;
+}
+
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--color-paper); color: var(--color-ink); font-family: system-ui, sans-serif; }
+
+/* Nodes outside the selected node's neighbourhood. */
+.react-flow__node.dimmed, .react-flow__edge.dimmed { opacity: .25; }
+.react-flow__handle { opacity: 0; pointer-events: none; }
+.react-flow__node { cursor: default; }
+
+/* An enlarged viz node fills the screen: the frame takes the room, the form docks beside it. */
+.viz-node:fullscreen, .viz-overlay {
+  display: grid; grid-template: auto 1fr / 1fr 18rem; gap: .75rem;
+  width: 100vw; height: 100vh; padding: 1rem; background: var(--color-paper);
+}
+.viz-node:fullscreen > header, .viz-overlay > header { grid-column: 1 / -1; }
+.viz-node:fullscreen .frame-box, .viz-overlay .frame-box { height: auto; min-height: 0; }
+.viz-node:fullscreen > form, .viz-overlay > form { overflow: auto; }
+@media (max-width: 40rem) {
+  .viz-node:fullscreen, .viz-overlay { grid-template: auto 1fr auto / 1fr; }
+  .viz-node:fullscreen > form, .viz-overlay > form { max-height: 40vh; }
+}
+
+input[type="range"] { accent-color: var(--color-accent); }

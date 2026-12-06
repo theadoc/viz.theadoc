@@ -1,0 +1,6 @@
+#plot { font-size: 18px; font-variant-numeric: tabular-nums; }
+.truth { stroke: var(--cool); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.truth-label { fill: var(--cool); text-anchor: end; font-size: 14px; }
+.point-label { fill: var(--muted); text-anchor: middle; }
+.square { fill: #ffdbb4; fill-opacity: .55; stroke: var(--warm); vector-effect: non-scaling-stroke; }
+.error { stroke: var(--warm); stroke-width: 2; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }

@@ -1,0 +1,12 @@
+title: Mean squared error
+insight: Mean squared error averages the squared misses, so one big miss outweighs several small ones.
+tags: [statistics, squared error]
+params:
+  a: { type: number, label: A, min: 0, max: 10, step: 1, default: 8 }
+  b: { type: number, label: B, min: 0, max: 10, step: 1, default: 3 }
+  c: { type: number, label: C, min: 0, max: 10, step: 1, default: 6 }
+presets:
+  - { label: Three small misses, values: { a: 7, b: 3, c: 7 } }
+  - { label: One big miss, values: { a: 5, b: 5, c: 0 } }
+links:
+  - { to: squared-errors, type: prerequisite, weight: 1 }

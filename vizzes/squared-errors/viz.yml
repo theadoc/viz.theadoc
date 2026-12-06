@@ -1,0 +1,7 @@
+title: Squared error
+insight: A squared error is the area of a square whose side is the gap between a value and the truth.
+tags: [statistics, squared error]
+params:
+  a: { type: number, label: A, min: 0, max: 10, step: 1, default: 7 }
+  b: { type: number, label: B, min: 0, max: 10, step: 1, default: 2 }
+  c: { type: number, label: C, min: 0, max: 10, step: 1, default: 9 }

@@ -1,0 +1,10 @@
+[tools]
+node = "26"
+
+[tasks.dev]
+description = "Build the vizzes and serve the site with live reload"
+run = "npm run dev"
+
+[tasks.build]
+description = "Check the content and build the static site into dist/"
+run = "npm run build"
