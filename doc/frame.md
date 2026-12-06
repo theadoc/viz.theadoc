@@ -4,14 +4,7 @@ Every viz is built into one self-contained HTML file, `frames/<id>.html` (`scrip
 
 ## Writing a viz
 
-```js
-import { viz } from 'viz';
-
-viz.subscribe(values => draw(values));      // at once with the current values, then on every change
-handle.addEventListener('pointermove', () => viz.set({ slope: 0.4 }));  // from direct manipulation
-```
-
-`viz.params` holds the declaration, `viz.values` the current values. `viz.set` applies the change at once (snapped and checked as in doc/params.md) and tells the host, which stores it and updates the form. A viz may import `viz`, files in its own folder, modules under `lib/`, and the libraries it declares (`three`, `katex`). `viz.html` is the body markup; `viz.css` comes after the shared `frame/frame.css`, whose `.fill`, `.readout` and `.handle` cover the common layout.
+doc/contract.md describes the files, the `viz` module (`subscribe`, `set`, `values`, `params`), the imports a viz may use and the classes in `frame/frame.css`.
 
 The frame's initial values come from its address (`v/mse.html#a=4`), so it draws the right state from the start and works when opened on its own.
 
