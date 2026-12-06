@@ -5,3 +5,4 @@ params:
   threshold: { type: number, label: Decision threshold, min: 0, max: 100, step: 1, default: 50 }
 links:
   - { to: matthews-correlation-coefficient, direction: none, weight: 0.6 }
+  - { to: area-under-curve, direction: none, weight: 0.4 }

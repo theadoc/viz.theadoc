@@ -1,0 +1,5 @@
+title: What is an eigenvector?
+tags: [mathematics, linear algebra]
+links:
+  - { to: eigenvectors, direction: back, weight: 1 }
+  - { to: covariance-eigenvectors, direction: back, weight: 0.6 }

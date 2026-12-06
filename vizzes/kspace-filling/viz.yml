@@ -6,3 +6,4 @@ params:
   ky: { type: number, label: Twist up, min: -8, max: 7, step: 1, default: 1, group: Twist }
 links:
   - { to: kspace-centre-edge, weight: 0.8 }
+  - { to: frequency-encoding, direction: back, weight: 0.8 }

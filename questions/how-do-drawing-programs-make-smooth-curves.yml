@@ -1,0 +1,4 @@
+title: How do drawing programs make smooth curves?
+tags: [mathematics, geometry, graphics]
+links:
+  - { to: bezier, direction: back, weight: 1 }

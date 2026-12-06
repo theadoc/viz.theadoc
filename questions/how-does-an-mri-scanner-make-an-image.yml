@@ -1,0 +1,10 @@
+title: How does an MRI scanner make an image?
+tags: [physics, MRI, imaging]
+links:
+  - { to: proton-spin, direction: back, weight: 0.8 }
+  - { to: coil-sum, direction: back, weight: 0.9 }
+  - { to: frequency-encoding, direction: back, weight: 0.9 }
+  - { to: kspace-filling, direction: back, weight: 1 }
+  - { to: kspace-centre-edge, direction: back, weight: 0.8 }
+  - { to: kspace-skipped-lines, direction: back, weight: 0.5 }
+  - { to: kspace-bad-sample, direction: back, weight: 0.4 }

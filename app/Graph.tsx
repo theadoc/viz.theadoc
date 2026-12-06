@@ -74,8 +74,12 @@ export function Graph({ graph, route }: { graph: GraphData; route: Route }) {
 
   useEffect(() => {
     if (!placed) return;
-    const node = focus && flow.getNode(focus);
-    if (node) {
+    const node = focus ? flow.getNode(focus) : undefined;
+    if (node?.type === 'question') {
+      // A question is small; show it with the nodes that answer it.
+      const nodes = [...neighbourhood(filterEdges(graph.edges, { minWeight, plainLines }), node.id)].map(id => ({ id }));
+      void flow.fitView({ nodes, padding: 0.2, maxZoom: 1, duration: 300 });
+    } else if (node) {
       const { width = 0, height = 0 } = node.measured ?? {};
       void flow.setCenter(node.position.x + width / 2, node.position.y + height / 2, { zoom: 1, duration: 300 });
     } else {

@@ -4,3 +4,5 @@ tags: [physics, magnetism, magnetic field, magnetic susceptibility, MRI, fMRI, B
 params:
   kind: { type: choice, label: Click adds, default: para, options: [{ value: para, label: Paramagnetic }, { value: dia, label: Diamagnetic }] }
   strength: { type: number, label: Susceptibility, min: 0.05, max: 0.8, step: 0.05, default: 0.6 }
+links:
+  - { to: magnetic-field, direction: back, weight: 0.4 }

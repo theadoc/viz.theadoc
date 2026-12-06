@@ -7,4 +7,4 @@ if (problems.length) {
   process.exit(1);
 }
 const vizzes = nodes.filter(node => node.kind === 'viz').length;
-console.log(`Content is valid: ${vizzes} vizzes, ${nodes.length - vizzes} questions, ${edges.length} edges.`);
+console.log(`Content is valid: ${vizzes} vizzes, ${nodes.length - vizzes} question${nodes.length - vizzes === 1 ? "" : "s"}, ${edges.length} edges.`);

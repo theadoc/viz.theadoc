@@ -3,3 +3,5 @@ tags: [statistics, regression]
 links:
   - { to: linear-regression, direction: back, weight: 1 }
   - { to: squared-errors, direction: back, weight: 0.5 }
+  - { to: mse, direction: back, weight: 0.5 }
+  - { to: multiple-regression-plane, direction: back, weight: 0.6 }
