@@ -14,8 +14,8 @@ const harness = `<!doctype html><link rel="icon" href="data:,"><body style="marg
 <script>window.messages=[];addEventListener('message',e=>{if(e.source===frame.contentWindow)messages.push(e.data)});
 window.send=m=>frame.contentWindow.postMessage(m,'*');</script>`;
 
-/** Starts the server on a free port. */
-export async function serve() {
+/** Starts the server on a free port. @param {URL} [folder] what to serve, dist/ by default */
+export async function serve(folder = dist) {
   const server = createServer(async (request, response) => {
     const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
     if (path === '/harness.html') {
@@ -25,7 +25,7 @@ export async function serve() {
     }
     const file = path.endsWith('/') ? `${path}index.html` : path;
     try {
-      const body = await readFile(new URL(`.${file}`, dist));
+      const body = await readFile(new URL(`.${file}`, folder));
       response.writeHead(200, { 'content-type': types[/** @type {keyof typeof types} */ (extname(file))] ?? 'application/octet-stream' });
       response.end(body);
     } catch {

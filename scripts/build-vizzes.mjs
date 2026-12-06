@@ -36,11 +36,10 @@ async function stylesFor(libraries) {
 /**
  * Bundles the bootstrap and a viz into one script. A viz may import `viz`, its
  * declared libraries, files in its own folder and modules under lib/.
- * @param {string} id
+ * @param {string} folder path ending in a slash
  * @param {string[]} libraries
  */
-async function bundle(id, libraries) {
-  const folder = fileURLToPath(new URL(`vizzes/${id}/`, root));
+async function bundle(folder, libraries) {
   const entry = folder + 'viz.js';
   const { outputFiles } = await build({
     stdin: { contents: `import ${JSON.stringify(bootstrap)};\nimport ${JSON.stringify(entry)};`, resolveDir: rootPath, loader: 'js' },
@@ -98,32 +97,46 @@ function frame({ id, title, params, styles, markup, code }) {
 `;
 }
 
+/**
+ * One viz as a self-contained frame. Throws esbuild's errors when it does not bundle.
+ * @param {{ folder: URL, viz: import('../app/graph.ts').VizNode, libraries: string[] }} source
+ *   folder: vizzes/<id>/ or a draft's folder, ending in a slash
+ */
+export async function buildFrame({ folder, viz, libraries }) {
+  const read = async (/** @type {string} */ file) =>
+    existsSync(new URL(file, folder)) ? readFile(new URL(file, folder), 'utf8') : '';
+  return frame({
+    id: viz.id, title: viz.title, params: viz.params,
+    styles: [await stylesFor(libraries), await readFile(new URL('frame/frame.css', root), 'utf8'), await read('viz.css')].join('\n'),
+    markup: await read('viz.html'),
+    code: await bundle(fileURLToPath(folder), libraries),
+  });
+}
+
+/**
+ * esbuild's errors, or any other error, as one line.
+ * @param {unknown} error
+ */
+export function buildErrors(error) {
+  const errors = /** @type {{ errors?: { text: string, location?: { file: string, line: number } }[] }} */ (error).errors;
+  return errors?.map(e => `${e.text}${e.location ? ` (${e.location.file}:${e.location.line})` : ''}`).join('; ') ?? String(error);
+}
+
 /** @param {{ only?: string[] }} [options] */
 export async function buildVizzes({ only } = {}) {
   const content = await loadContent();
   if (content.problems.length) throw new Error(`Content problems:\n- ${content.problems.join('\n- ')}`);
   const vizzes = content.nodes.filter(node => node.kind === 'viz');
-  const frameCSS = await readFile(new URL('frame/frame.css', root), 'utf8');
   if (!only) await rm(new URL('frames/', out), { recursive: true, force: true });
   await mkdir(new URL('frames/', out), { recursive: true });
   const failures = [];
   for (const viz of vizzes) {
     if (only && !only.includes(viz.id)) continue;
-    const folder = new URL(`vizzes/${viz.id}/`, root);
-    const read = async (/** @type {string} */ file) =>
-      existsSync(new URL(file, folder)) ? readFile(new URL(file, folder), 'utf8') : '';
     try {
-      const libraries = content.libraries[viz.id];
-      const html = frame({
-        id: viz.id, title: viz.title, params: viz.params,
-        styles: [await stylesFor(libraries), frameCSS, await read('viz.css')].join('\n'),
-        markup: await read('viz.html'),
-        code: await bundle(viz.id, libraries),
-      });
+      const html = await buildFrame({ folder: new URL(`vizzes/${viz.id}/`, root), viz, libraries: content.libraries[viz.id] });
       await writeFile(new URL(`frames/${viz.id}.html`, out), html);
     } catch (error) {
-      const errors = /** @type {{ errors?: { text: string, location?: { file: string, line: number } }[] }} */ (error).errors;
-      failures.push(`${viz.id}: ${errors?.map(e => `${e.text}${e.location ? ` (${e.location.file}:${e.location.line})` : ''}`).join('; ') ?? error}`);
+      failures.push(`${viz.id}: ${buildErrors(error)}`);
     }
   }
   /** @type {import('../app/graph.ts').Graph} */

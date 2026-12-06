@@ -1,16 +1,16 @@
-// Loads the built site in headless Chromium and checks every viz:
-// - it starts, survives every parameter extreme, choice and preset, and reports no failure;
-// - it is still until touched: nothing moves in the first second;
-// - it stays within the text budget.
+// Loads the built site in headless Chromium and checks every viz with
+// scripts/viz-check.mjs: it starts, is still until touched, stays within the
+// text budget, each parameter changes it, and it survives every parameter
+// extreme, choice and preset.
 // Then checks the host: on the map and on a viz's page, form → frame, frame → form
 // and the address; enlarging in place; old addresses; the index and every
 // question's page.
 // Run `npm run build` first. `npm run smoke -- mse bezier` checks only those vizzes.
 import { readFile } from 'node:fs/promises';
 import { launch, serve } from './serve.mjs';
+import { vizChecker } from './viz-check.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
-const textBudget = 40;
 const { origin, close } = await serve();
 
 /** @type {import('../app/graph.ts').Graph} */
@@ -18,60 +18,14 @@ const graph = JSON.parse(await readFile(new URL('graph.json', dist), 'utf8'));
 const only = process.argv.slice(2);
 const vizzes = graph.nodes.filter(node => node.kind === 'viz' && (!only.length || only.includes(node.id)));
 
-/** @param {import('../app/params.ts').Param} param */
-function extremes(param) {
-  if (param.type === 'number') return [param.min, param.max, param.default];
-  if (param.type === 'choice') return [...param.options.map(option => option.value), param.default];
-  return [!param.default, param.default];
-}
-
 const browser = await launch();
 /** @type {string[]} */
 const failures = [];
 try {
-  const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
-  /** @type {string[]} */
-  let errors = [];
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  page.on('pageerror', error => errors.push(error.message));
-
+  const { page, check } = await vizChecker(browser, origin);
   for (const viz of vizzes) {
     if (viz.kind !== 'viz') continue;
-    errors = [];
-    const problems = [];
-    await page.goto(`${origin}/harness.html`);
-    await page.evaluate(id => { /** @type {HTMLIFrameElement} */ (document.getElementById('frame')).src = `frames/${id}.html`; }, viz.id);
-    try {
-      await page.waitForFunction(() => /** @type {any} */ (window).messages.some((/** @type {any} */ m) => m.type === 'viz:ready'), null, { timeout: 5000 });
-    } catch {
-      problems.push('never sent viz:ready');
-    }
-    const frame = page.frames().find(candidate => candidate.url().includes(`/frames/${viz.id}.html`));
-    const element = page.locator('#frame');
-    // Let fonts and layout settle, then compare one second.
-    await page.waitForTimeout(300);
-    const before = await element.screenshot();
-    await page.waitForTimeout(1000);
-    const after = await element.screenshot();
-    if (!before.equals(after)) problems.push('moves before it is touched');
-    const words = (await frame?.locator('body').innerText() ?? '').split(/\s+/).filter(word => /\p{L}/u.test(word));
-    if (words.length > textBudget) problems.push(`shows ${words.length} words, more than ${textBudget}`);
-
-    for (const [key, param] of Object.entries(viz.params)) {
-      for (const value of extremes(param)) {
-        await page.evaluate(values => /** @type {any} */ (window).send({ type: 'viz:state', values }), { ...frameDefaults(viz), [key]: value });
-        await page.waitForTimeout(30);
-      }
-    }
-    for (const preset of viz.presets) {
-      await page.evaluate(values => /** @type {any} */ (window).send({ type: 'viz:state', values }), { ...frameDefaults(viz), ...preset.values });
-      await page.waitForTimeout(30);
-    }
-    await page.waitForTimeout(100);
-    const messages = await page.evaluate(() => /** @type {any} */ (window).messages);
-    const failed = messages.find((/** @type {any} */ m) => m.type === 'viz:failed');
-    if (failed) problems.push(`failed: ${failed.message}`);
-    if (errors.length) problems.push(`console errors: ${errors.join(' | ')}`);
+    const { problems } = await check(viz, `frames/${viz.id}.html`);
     if (problems.length) failures.push(`${viz.id}: ${problems.join('; ')}`);
     console.log(`${problems.length ? '✗' : '✓'} ${viz.id}`);
   }
@@ -89,11 +43,6 @@ try {
 if (failures.length) {
   console.error(`\n${failures.length} failed:\n- ${failures.join('\n- ')}`);
   process.exit(1);
-}
-
-/** @param {import('../app/graph.ts').VizNode} viz */
-function frameDefaults(viz) {
-  return Object.fromEntries(Object.entries(viz.params).map(([key, param]) => [key, param.default]));
 }
 
 /**
