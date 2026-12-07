@@ -121,10 +121,12 @@ async function typeErrors(folder) {
  * @param {Files} draft
  * @param {(viz: VizNode, src: string) => Promise<{ problems: string[], started: boolean }>} check
  * @param {VizNode[]} others the vizzes a draft may link to
+ * @param {(message: string) => void} progress
  */
-async function judge(folder, brief, draft, check, others) {
+async function judge(folder, brief, draft, check, others, progress) {
   /** @type {string[]} */
   const problems = [];
+  progress('Checking viz.yml and links');
   for (const name of ['viz.yml', 'viz.js']) if (!draft[/** @type {'viz.yml'} */ (name)]) problems.push(`${name} is missing.`);
   const read = draft['viz.yml'] && draft['viz.js'] ? await readViz(folder, brief.id, problems) : undefined;
   const local = (/** @type {string} */ problem) => problem.replace(folder.pathname.slice(new URL(root).pathname.length), '');
@@ -132,6 +134,7 @@ async function judge(folder, brief, draft, check, others) {
   const questions = content.nodes.filter(node => node.kind === 'question');
   problems.push(...graphProblems([...others, ...questions, read.node]).filter(problem => problem.startsWith(`${brief.id}:`)));
   let built = false;
+  progress('Building the frame');
   try {
     await writeFile(new URL('frame.html', folder), await buildFrame({ folder, viz: read.node, libraries: read.libraries }));
     built = true;
@@ -140,10 +143,12 @@ async function judge(folder, brief, draft, check, others) {
   }
   let started = false;
   if (built) {
+    progress('Running browser checks');
     const result = await check(read.node, `${folder.pathname.slice(drafts.pathname.length)}frame.html`);
     problems.push(...result.problems);
     started = result.started;
   }
+  if (built) progress('Checking TypeScript');
   const types = built ? await typeErrors(folder) : [];
   return {
     tier: tierOf({ built, started, problems: problems.length, typeErrors: types.length }),
@@ -172,18 +177,29 @@ async function generate(brief, check, { bench = false } = {}) {
   const started = Date.now();
   const attempts = importedReply === undefined ? 1 + Number(options.repairs) : 1;
   for (let attempt = 1; attempt <= attempts; attempt++) {
+    const progress = (/** @type {string} */ message) => console.log(`  ${brief.id} attempt ${attempt}/${attempts} | ${message}`);
     const folder = new URL(`${runId}_${brief.id}_${attempt}/`, drafts);
     await mkdir(folder, { recursive: true });
     const callStart = Date.now();
+    if (importedReply === undefined) {
+      const request = attempt === 1 ? 'Requesting the first draft' : 'Requesting a repair';
+      if (attempt === 1 && exampleIds.length) progress(`Prompt examples: ${exampleIds.join(', ')}`);
+      progress(`${request} from ${model}`);
+    }
+    const waiting = importedReply === undefined
+      ? setInterval(() => progress(`Waiting for Ollama (${Math.round((Date.now() - callStart) / 1000)} s elapsed)`), 10_000)
+      : undefined;
     const { reply, stats } = importedReply === undefined
-      ? await chat(messages)
+      ? await chat(messages).finally(() => clearInterval(waiting))
       : { reply: importedReply, stats: {} };
     const seconds = Math.round((Date.now() - callStart) / 1000);
+    if (importedReply === undefined) progress(`Ollama replied in ${seconds} s (${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s)`);
     await writeFile(new URL('reply.md', folder), reply);
     const parsed = importedFiles ?? parseFiles(reply);
+    progress(`Reply files: ${Object.keys(parsed).join(', ') || 'none found'}`);
     draft = attempt === 1 ? parsed : mergeFiles(draft, parsed);
     for (const [name, text] of Object.entries(draft)) await writeFile(new URL(name, folder), text);
-    const result = await judge(folder, brief, draft, check, others);
+    const result = await judge(folder, brief, draft, check, others, progress);
     const shown = `drafts/${folder.pathname.slice(drafts.pathname.length)}`;
     await writeFile(new URL('result.json', folder), JSON.stringify({ ...result, stats, seconds }, null, 2));
     await appendFile(new URL('runs.jsonl', drafts), JSON.stringify({
@@ -191,9 +207,9 @@ async function generate(brief, check, { bench = false } = {}) {
       title: brief.title, insight: brief.insight, notes: brief.notes, examples: exampleIds,
       tier: result.tier, problems: result.problems, typeErrors: result.typeErrors.slice(0, 12), seconds, ...stats,
     }) + '\n');
-    const timing = importedReply === undefined ? ` in ${seconds} s, ${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s` : '';
-    console.log(`  ${brief.id} attempt ${attempt}: ${result.tier}${timing}` +
-      (result.problems.length + result.typeErrors.length ? `; ${[...result.problems, ...result.typeErrors][0].slice(0, 160)}` : ''));
+    progress(`Saved ${result.tier} draft to ${shown} (${result.problems.length} check problems, ${result.typeErrors.length} type errors)`);
+    const firstProblem = result.problems[0] ?? result.typeErrors[0];
+    if (firstProblem) progress(firstProblem.slice(0, 160));
     if (!best || tiers.indexOf(result.tier) > tiers.indexOf(best.tier)) best = { tier: result.tier, folder: shown, attempt };
     if (result.tier === 'typed' || importedReply !== undefined) break;
     messages.push({ role: 'assistant', content: reply }, repairMessage([...result.problems, ...result.typeErrors], draft));
@@ -230,13 +246,13 @@ if (options.bench) {
 }
 
 await mkdir(drafts, { recursive: true });
+console.log(`${model}, run ${runId}. Starting the browser for draft checks.`);
 const { origin, close } = await serve(drafts);
 const browser = await launch();
 /** @type {Array<{ id: string, tier: Tier, folder: string, attempt: number, seconds: number }>} */
 const results = [];
 try {
   const { check } = await vizChecker(browser, origin);
-  console.log(`${model}, run ${runId}`);
   for (const brief of briefs) results.push({ id: brief.id, ...await generate(brief, check, { bench: options.bench }) });
 } finally {
   await browser.close();
