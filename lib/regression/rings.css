@@ -14,3 +14,7 @@
 .rings .best { fill: #fff; stroke: var(--ink); stroke-width: 1.6; }
 .rings .handle-dot { fill: var(--cool); stroke: #fff; stroke-width: 2; cursor: grab; }
 .rings .handle-dot:focus-visible { outline: none; stroke: var(--ink); stroke-width: 3; }
+.rings .class .frame { stroke: #e0e1d9; fill: none; }
+.rings .class .zero { stroke: #a4aca8; fill: none; }
+.rings .class .students circle { fill: var(--ink); }
+.rings .class .caption { font-size: 10px; fill: var(--muted); }

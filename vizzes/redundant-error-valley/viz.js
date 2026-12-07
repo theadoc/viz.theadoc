@@ -15,7 +15,7 @@ viz.subscribe(({ b1, b2, independence, sample }) => {
   if (next !== key) {
     key = next;
     current = classOf(Number(sample), Number(independence) / 100);
-    rings.setFit(current.fit, { axes: true });
+    rings.setClass(current, { axes: true });
   }
   rings.setHandle(Number(b1), Number(b2));
   const above = extra(current.fit, Number(b1), Number(b2));

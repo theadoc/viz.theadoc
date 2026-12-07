@@ -69,5 +69,5 @@ Shared code a viz imports as `../../lib/<path>`.
 | mri/spins.mjs | A slice as 16 × 16 spinning arrows, for the vizzes about how gradients turn spins and what the coil hears. | N, H, tissue, TOTAL, MOST, angle, sum, hue, arrow, drawSpins, drawCoil |
 | random/index.mjs | A repeatable random number generator: the same seed gives the same numbers, so a viz's `sample` parameter names one data set. | random |
 | regression/model.mjs | Students for the vizzes about two overlapping predictors: hours studied (x₁), cups of coffee (x₂) and an exam score (y). | R, N, TRUE_B0, TRUE_B1, LOW, SPAN, WIDE, THIN, COLORS, sample, cups, analyse, classOf, extra, intercept, minimum |
-| regression/rings.mjs | The coefficient plane: b₁ per hour across, b₂ per cup up, with rings of equal squared error around the best fit. | createRings |
+| regression/rings.mjs | The coefficient plane: b₁ per hour across, b₂ per cup up, with rings of equal squared error around the best fit, and beside it the class those rings come from: each student's hours studied against cups of coffee. | createRings |
 | regression/scene.mjs | The students in 3D: hours and cups on the floor, score as height, with a plane through them. | createPlaneScene |

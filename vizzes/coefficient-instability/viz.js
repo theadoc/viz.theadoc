@@ -12,8 +12,9 @@ const signed = v => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
 
 viz.subscribe(({ independence, survey }) => {
   const u = Number(independence) / 100;
-  const fits = Array.from({ length: CLASSES }, (_, i) => classOf(Number(survey) * 1000 + i, u).fit);
-  rings.setFit(fits[0]);
+  const classes = Array.from({ length: CLASSES }, (_, i) => classOf(Number(survey) * 1000 + i, u));
+  const fits = classes.map(c => c.fit);
+  rings.setClass(classes[0]);
   rings.setRepeats(fits);
   if (fits[0].flat) {
     low.textContent = '−∞';
