@@ -1,9 +1,8 @@
 title: What goes wrong when two predictors overlap?
 tags: [statistics, regression, multicollinearity]
 links:
-  - { to: redundant-error-valley, weight: 1 }
-  - { to: coefficient-instability, weight: 1 }
-  - { to: error-tilt, weight: 0.7 }
-  - { to: covariance-eigenvectors, weight: 0.6 }
-  - { to: multiple-regression-plane, weight: 0.6 }
-  - { to: what-does-linear-regression-do, weight: 0.4 }
+  - { to: redundant-error-valley }
+  - { to: coefficient-instability }
+  - { to: error-tilt }
+  - { to: covariance-eigenvectors }
+  - { to: multiple-regression-plane }

@@ -10,4 +10,5 @@ presets:
   - { label: Across the field, values: { angle: 90 } }
   - { label: In between, values: { angle: 45 } }
 links:
-  - { to: proton-spin, direction: none, weight: 0.3 }
+  - { to: field-distortion }
+  - { to: proton-spin, direction: none }

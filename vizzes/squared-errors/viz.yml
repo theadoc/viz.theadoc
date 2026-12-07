@@ -5,3 +5,6 @@ params:
   a: { type: number, label: A, min: 0, max: 10, step: 1, default: 7 }
   b: { type: number, label: B, min: 0, max: 10, step: 1, default: 2 }
   c: { type: number, label: C, min: 0, max: 10, step: 1, default: 9 }
+links:
+  - { to: linear-regression }
+  - { to: mse }

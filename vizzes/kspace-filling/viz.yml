@@ -5,5 +5,4 @@ params:
   kx: { type: number, label: Twist across, min: -8, max: 7, step: 1, default: 2, group: Twist }
   ky: { type: number, label: Twist up, min: -8, max: 7, step: 1, default: 1, group: Twist }
 links:
-  - { to: kspace-centre-edge, direction: back, weight: 0.8 }
-  - { to: frequency-encoding, weight: 0.8 }
+  - { to: kspace-centre-edge }

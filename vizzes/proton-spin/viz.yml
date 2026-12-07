@@ -3,3 +3,5 @@ insight: A spinning proton is a tiny magnet whose field has the same shape as a 
 tags: [physics, magnetism, magnetic field, proton spin, MRI]
 params:
   spin: { type: choice, label: Proton spin, default: right, options: [{ value: right, label: → }, { value: left, label: ← }] }
+links:
+  - { to: coil-sum }

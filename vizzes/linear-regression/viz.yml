@@ -6,5 +6,4 @@ params:
   intercept: { type: number, label: Height at x = 0, min: -3, max: 3, step: 0.05, default: 0 }
   sample: { type: number, label: Data set, min: 1, max: 20, step: 1, default: 1 }
 links:
-  - { to: squared-errors, weight: 0.9 }
-  - { to: mse, weight: 0.6 }
+  - { to: multiple-regression-plane }

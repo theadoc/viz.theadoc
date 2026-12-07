@@ -11,9 +11,9 @@ export function getStaticPaths() {
 const { id } = Astro.params;
 const graph = loadGraph();
 const viz = graph.nodes.filter(isViz).find(node => node.id === id)!;
-const { buildsOn, neededBy, related, answers } = vizLinks(graph, id);
+const { buildsOn, leadsTo, related, answers } = vizLinks(graph, id);
 const lists: [string, GraphNode[], string][] = [
-  ['Answers', answers, 'q'], ['Builds on', buildsOn, 'v'], ['Needed by', neededBy, 'v'], ['Related', related, 'v'],
+  ['Answers', answers, 'q'], ['Builds on', buildsOn, 'v'], ['Leads to', leadsTo, 'v'], ['Related', related, 'v'],
 ];
 ---
 <Base title={`${viz.title} · viz.theadoc`} description={viz.insight}>

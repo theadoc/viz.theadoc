@@ -1,4 +1,4 @@
 title: Why does a battery's voltage sag under load?
 tags: [physics, electricity]
 links:
-  - { to: internal-resistance, weight: 1 }
+  - { to: internal-resistance }

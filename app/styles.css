@@ -17,8 +17,15 @@ body { background: var(--color-paper); color: var(--color-ink); font-family: sys
 
 /* Nodes outside the selected node's neighbourhood. */
 .react-flow__node.dimmed, .react-flow__edge.dimmed { opacity: .25; }
+/* Nodes one link from those shown in full: half size and faint; a click opens one. */
+.react-flow__node.near { opacity: .4; cursor: pointer; transition: opacity .15s; }
+.react-flow__node.near:hover { opacity: .7; }
+.react-flow__node.near > * { zoom: .5; pointer-events: none; }
 .react-flow__handle { opacity: 0; pointer-events: none; }
 .react-flow__node { cursor: default; }
+
+/* A question's page: the rows of prerequisites and follow-ups scroll sideways. */
+.preview .question-row { display: none; }
 
 /* An enlarged viz node fills the screen: the frame takes the room, the form docks beside it. */
 .viz-node:fullscreen, .viz-overlay {

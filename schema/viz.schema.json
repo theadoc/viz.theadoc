@@ -223,7 +223,7 @@
       }
     },
     "link": {
-      "description": "A weighted line from this node. An arrow A → B reads \"A builds on B\".",
+      "description": "A line from this node. An arrow A → B reads \"A leads to B\": a question to its answers and follow-ups, a viz to what builds on it.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -233,11 +233,6 @@
         "to": {
           "type": "string",
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
-        },
-        "weight": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 1
         },
         "direction": {
           "description": "forward: this node → to (default); back: to → this node; both; none: a plain line.",

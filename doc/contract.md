@@ -53,15 +53,16 @@ params:
   sum:   { type: toggle, label: Show the sum, default: true }
 presets:                                  # named states; may set some parameters
   - { label: One big miss, values: { slope: 1 } }
-links:                                    # "this viz builds on <to>"; ids from vizzes/INDEX.md
-  - { to: squared-errors, weight: 0.8 }
+links:                                    # "this viz leads to <to>"; ids from vizzes/INDEX.md
+  - { to: linear-regression }
+  - { to: squared-errors, direction: back } # "squared-errors leads to this viz"
 ```
 
 - `insight` is one sentence that ends in a full stop: at most 160 characters.
 - A number's default must lie on the grid `min + k × step`.
 - A parameter may have a `group`; parameters in one group share a fieldset.
 - `libraries` lists the libraries the viz imports, if any.
-- A link may have a `direction`: `forward` (the default), `back`, `both`, or `none` for a plain line. `weight` is in (0, 1] and defaults to 1.
+- A link may have a `direction`: `forward` (the default), `back`, `both`, or `none` for a plain line. A viz declares what it builds on with `back`, or in that viz's own file.
 
 ## Checks
 

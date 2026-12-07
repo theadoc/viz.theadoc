@@ -5,4 +5,6 @@ params:
   keep: { type: choice, label: Measure, default: centre, options: [{ value: all, label: All }, { value: centre, label: Centre }, { value: edge, label: Edge }] }
   radius: { type: number, label: Centre radius, min: 2, max: 40, step: 1, default: 10 }
 links:
-  - { to: time-frequency-domain, weight: 0.6 }
+  - { to: activation-in-kspace }
+  - { to: kspace-bad-sample }
+  - { to: kspace-skipped-lines }

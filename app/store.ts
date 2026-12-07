@@ -47,3 +47,8 @@ export const PlacedContext = createContext(true);
 
 /** True where every frame should load at once instead of when it scrolls into view. */
 export const EagerContext = createContext(false);
+
+/** On a question's page, the nodes the reader opened from the faint ones around the answers, and how to close one. */
+export const OpenedContext = createContext<{ opened: ReadonlySet<string>; close: (id: string) => void }>({
+  opened: new Set(), close: () => {},
+});

@@ -1,5 +1,5 @@
-// Places nodes in layers along one-way arrows: what builds on something on the
-// left, what it builds on to the right, so a question comes before its answers. Two-way arrows and plain lines do not move anything.
+// Places nodes in layers along one-way arrows: what leads to something on the
+// left, what it leads to on the right, so a question comes before its answers. Two-way arrows and plain lines do not move anything.
 // Everything else about the graph is independent of this, so a different
 // layout can replace it.
 import ELK from 'elkjs/lib/elk.bundled.js';

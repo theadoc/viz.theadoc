@@ -1,7 +1,6 @@
 title: How does fMRI work?
 tags: [physics, MRI, fMRI, neuroscience]
 links:
-  - { to: averaging-scans, weight: 1 }
-  - { to: activation-in-kspace, weight: 0.8 }
-  - { to: field-distortion, weight: 0.8 }
-  - { to: how-does-an-mri-scanner-make-an-image, weight: 0.7 }
+  - { to: averaging-scans }
+  - { to: activation-in-kspace }
+  - { to: field-distortion }

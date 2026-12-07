@@ -17,20 +17,23 @@ const parallel = 4;
 
 /** @type {import('../app/graph.ts').Graph} */
 const graph = JSON.parse(await readFile(new URL('graph.json', dist), 'utf8'));
-const { reachable } = await import('../app/graph.ts');
+const { questionScene, subgraph } = await import('../app/graph.ts');
 /** @type {Record<string, string>} */
 const known = !process.argv.includes('--all') && existsSync(cacheFile) ? JSON.parse(await readFile(cacheFile, 'utf8')) : {};
 const vizIds = new Set(graph.nodes.filter(node => node.kind === 'viz').map(node => node.id));
 const questions = graph.nodes.filter(node => node.kind === 'question').map(node => node.id);
 
 /**
- * What the picture shows: the page, which holds the graph and the code that
- * draws it, and the frames of its vizzes.
+ * What the picture shows: the page, which holds the code that draws the graph,
+ * the part of the graph it shows, and the frames of its vizzes.
  * @param {string} id
  */
 async function hashOf(id) {
   const hash = createHash('sha256').update(await readFile(new URL(`q/${id}/index.html`, dist)));
-  for (const node of [...reachable(graph.edges, id).keys()].sort()) {
+  const { full, near } = questionScene(graph, id);
+  const shown = [...full, ...near].sort();
+  hash.update(JSON.stringify({ full: [...full].sort(), graph: subgraph(graph, shown) }));
+  for (const node of shown) {
     if (vizIds.has(node)) hash.update(await readFile(new URL(`frames/${node}.html`, dist)));
   }
   return hash.digest('hex');

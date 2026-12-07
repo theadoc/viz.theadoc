@@ -12,4 +12,4 @@ presets:
   - { label: Chance, values: { yy: 25, yn: 25, ny: 25, nn: 25 } }
   - { label: Opposite, values: { yy: 0, yn: 50, ny: 50, nn: 0 } }
 links:
-  - { to: matthews-correlation-coefficient, direction: none, weight: 0.4 }
+  - { to: matthews-correlation-coefficient, direction: none }

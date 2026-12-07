@@ -83,4 +83,4 @@ await Promise.all([
 console.log(`Wrote vizzes/${id}/: a bar set by one parameter, value. Next:
 - make it show the insight (doc/contract.md), with vizzes/INDEX.md for examples and lib/;
 - npm run check && npm run build && npm run smoke -- ${id};
-- link it from the questions and vizzes that build on it, then npm run catalog.`);
+- link it from the questions it answers and the vizzes it builds on, then npm run catalog.`);

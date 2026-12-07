@@ -1,5 +1,5 @@
 title: How fast do we forget?
 tags: [learning, memory]
 links:
-  - { to: forgetting-curve, weight: 1 }
-  - { to: half-life-regression, weight: 0.8 }
+  - { to: forgetting-curve }
+  - { to: half-life-regression }

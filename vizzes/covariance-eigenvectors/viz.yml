@@ -7,4 +7,4 @@ params:
   independence: { type: number, label: Coffee without studying, min: 0, max: 100, step: 5, default: 30, unit: "%" }
   sample: { type: number, label: Class, min: 1, max: 20, step: 1, default: 1 }
 links:
-  - { to: eigenvectors, weight: 0.9 }
+  - { to: error-tilt }

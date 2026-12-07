@@ -1,0 +1,24 @@
+---
+// A row of links to questions and vizzes that scrolls sideways, on a question's page.
+import type { GraphNode } from '../../app/graph.ts';
+
+interface Props {
+  heading: string;
+  nodes: GraphNode[];
+  class?: string;
+}
+const { heading, nodes, class: className } = Astro.props;
+---
+{nodes.length > 0 && (
+  <nav aria-label={heading} class:list={['question-row flex shrink-0 items-stretch gap-3 overflow-x-auto bg-surface px-4 py-2', className]}>
+    <h2 class="m-0 shrink-0 self-center text-xs font-semibold uppercase tracking-wide text-muted">{heading}</h2>
+    {nodes.map(node => (
+      <a
+        href={`/${node.kind === 'viz' ? 'v' : 'q'}/${node.id}/`}
+        class:list={['block w-64 shrink-0 rounded-lg border px-3 py-2 text-sm no-underline hover:border-accent', node.kind === 'question' ? 'border-accent bg-tint font-semibold text-accent' : 'border-line bg-paper text-ink']}
+      >
+        {node.kind === 'viz' ? node.insight : node.title}
+      </a>
+    ))}
+  </nav>
+)}

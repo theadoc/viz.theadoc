@@ -72,5 +72,5 @@ theadoc's runner uses this setup:
 
 - **Storage.** Where does a generated viz live: in this repository, through a reviewed commit, or per learner, outside it? That decides what the MCP write path is.
 - **Provenance.** Should `viz.yml` record who or what made a viz (person, agent, model), and should the graph show it?
-- **Links.** A generated viz proposes its links. `npm run check` already rejects unknown targets. Should its weights start low until someone confirms them?
+- **Links.** A generated viz proposes its links. `npm run check` already rejects unknown targets. Should they stay hidden until someone confirms them?
 - **Splitting.** A brief that holds several ideas should become several vizzes, each with one insight, as the ported multi-step views were split.

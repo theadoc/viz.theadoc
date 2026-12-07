@@ -5,4 +5,4 @@ params:
   itemD: { type: choice, label: Item D, default: aligned, options: [{ value: aligned, label: Aligned }, { value: mixed, label: Mixed }, { value: opposing, label: Opposing }] }
   reverse: { type: toggle, label: Reverse-score item D, default: false }
 links:
-  - { to: cohens-kappa, direction: none, weight: 0.3 }
+  - { to: cohens-kappa, direction: none }

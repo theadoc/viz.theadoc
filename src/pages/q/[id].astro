@@ -1,21 +1,41 @@
 ---
+// A question's page: what leads to it, the question, its answers as a graph,
+// and its follow-up questions. With ?preview only the graph shows, for the
+// picture on the index page.
 import { QuestionGraph } from '../../../app/QuestionGraph.tsx';
+import { questionView } from '../../../app/graph.ts';
+import NodeRow from '../../components/NodeRow.astro';
 import Base from '../../layouts/Base.astro';
-import { loadGraph, questionGraph, questionsOf } from '../../content.ts';
+import { loadGraph, questionsOf } from '../../content.ts';
 
 export function getStaticPaths() {
   return questionsOf(loadGraph()).map(question => ({ params: { id: question.id } }));
 }
 
 const { id } = Astro.params;
-const full = loadGraph();
-const question = questionsOf(full).find(node => node.id === id)!;
-const { graph, vizzes } = questionGraph(full, id);
-const description = vizzes.slice(0, 3).map(viz => viz.insight).join(' ');
+const graph = loadGraph();
+const question = questionsOf(graph).find(node => node.id === id)!;
+const { answers, prerequisites, followUps } = questionView(graph, id);
+const description = answers.slice(0, 3).map(viz => viz.insight).join(' ');
 ---
 <Base title={`${question.title} · viz.theadoc`} description={description} image={`/previews/q/${id}.jpg`} bare>
-  <main class="fixed inset-0">
-    <h1 class="sr-only">{question.title}</h1>
-    <QuestionGraph client:only="react" graph={graph} />
+  <script is:inline slot="head">
+    if (new URLSearchParams(location.search).has('preview')) document.documentElement.classList.add('preview');
+  </script>
+  <main class="fixed inset-0 flex flex-col">
+    <NodeRow heading="Leads here" nodes={prerequisites} class="border-b border-line" />
+    <header class="question-row flex shrink-0 items-center gap-4 border-b border-line bg-surface px-4 py-3">
+      <a
+        href="/" aria-label="Back to the questions" title="Back to the questions"
+        class="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-lg text-white no-underline shadow hover:brightness-110"
+      >
+        ←
+      </a>
+      <h1 class="m-0 text-xl font-semibold">{question.title}</h1>
+    </header>
+    <div class="relative min-h-0 flex-1">
+      <QuestionGraph client:only="react" id={id} />
+    </div>
+    <NodeRow heading="Follow-up questions" nodes={followUps} class="border-t border-line" />
   </main>
 </Base>

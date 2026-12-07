@@ -1,22 +1,25 @@
 import { expect, test } from 'vitest';
-import { edgesOf, filterEdges, neighbourhood, problems, reachable, subgraph, type GraphNode } from './graph.ts';
+import { around, edgesOf, filterEdges, neighbourhood, problems, questionScene, questionView, subgraph, type GraphNode } from './graph.ts';
 
 const question = (id: string, links: GraphNode['links'] = []): GraphNode => ({ kind: 'question', id, title: `${id}?`, tags: [], links });
+const viz = (id: string, links: GraphNode['links'] = []): GraphNode => ({
+  kind: 'viz', id, title: id, insight: `${id}.`, tags: [], params: {}, presets: [], links,
+});
 
 test('an arrow points forward by default, and back turns it around', () => {
   expect(edgesOf([question('a', [{ to: 'b' }]), question('b')]))
-    .toEqual([{ id: 'a->b', source: 'a', target: 'b', weight: 1, arrows: 'forward' }]);
-  expect(edgesOf([question('a', [{ to: 'b', direction: 'back', weight: 0.4 }]), question('b')]))
-    .toEqual([{ id: 'b->a', source: 'b', target: 'a', weight: 0.4, arrows: 'forward' }]);
+    .toEqual([{ id: 'a->b', source: 'a', target: 'b', arrows: 'forward' }]);
+  expect(edgesOf([question('a', [{ to: 'b', direction: 'back' }]), question('b')]))
+    .toEqual([{ id: 'b->a', source: 'b', target: 'a', arrows: 'forward' }]);
 });
 
 test('links between the same pair merge into one edge', () => {
-  const opposite = edgesOf([question('a', [{ to: 'b', weight: 0.3 }]), question('b', [{ to: 'a', weight: 0.8 }])]);
-  expect(opposite).toEqual([{ id: 'a--b', source: 'a', target: 'b', weight: 0.8, arrows: 'both' }]);
-  const same = edgesOf([question('a', [{ to: 'b' }]), question('b', [{ to: 'a', direction: 'back', weight: 0.5 }])]);
-  expect(same).toEqual([{ id: 'a->b', source: 'a', target: 'b', weight: 1, arrows: 'forward' }]);
-  const line = edgesOf([question('a', [{ to: 'b', direction: 'none' }]), question('b', [{ to: 'a', weight: 0.2 }])]);
-  expect(line).toEqual([{ id: 'b->a', source: 'b', target: 'a', weight: 1, arrows: 'forward' }]);
+  const opposite = edgesOf([question('a', [{ to: 'b' }]), question('b', [{ to: 'a' }])]);
+  expect(opposite).toEqual([{ id: 'a--b', source: 'a', target: 'b', arrows: 'both' }]);
+  const same = edgesOf([question('a', [{ to: 'b' }]), question('b', [{ to: 'a', direction: 'back' }])]);
+  expect(same).toEqual([{ id: 'a->b', source: 'a', target: 'b', arrows: 'forward' }]);
+  const line = edgesOf([question('a', [{ to: 'b', direction: 'none' }]), question('b', [{ to: 'a' }])]);
+  expect(line).toEqual([{ id: 'b->a', source: 'b', target: 'a', arrows: 'forward' }]);
 });
 
 test('problems finds unknown targets, self links and duplicates, and allows cycles', () => {
@@ -28,26 +31,31 @@ test('problems finds unknown targets, self links and duplicates, and allows cycl
 });
 
 test('filters and neighbourhoods', () => {
-  const edges = edgesOf([
-    question('a', [{ to: 'b', weight: 0.9 }, { to: 'c', direction: 'none', weight: 0.2 }]),
-    question('b'), question('c'), question('d'),
-  ]);
-  expect(filterEdges(edges, { minWeight: 0.5, plainLines: true })).toHaveLength(1);
-  expect(filterEdges(edges, { minWeight: 0, plainLines: false })).toHaveLength(1);
+  const edges = edgesOf([question('a', [{ to: 'b' }, { to: 'c', direction: 'none' }]), question('b'), question('c'), question('d', [{ to: 'b' }])]);
+  expect(filterEdges(edges, { plainLines: false })).toHaveLength(2);
   expect([...neighbourhood(edges, 'a')].sort()).toEqual(['a', 'b', 'c']);
+  expect([...around(edges, ['c', 'd'])].sort()).toEqual(['a', 'b', 'c', 'd']);
 });
 
-test('reachable follows arrows, both ways along two-way ones, not along plain lines', () => {
+test('a question leads to its answers and follow-ups, and is led to by its prerequisites', () => {
   const nodes = [
-    question('q', [{ to: 'a' }, { to: 'x', direction: 'none' }]),
-    question('a', [{ to: 'b' }, { to: 'c', direction: 'both' }]),
-    question('b', [{ to: 'q' }]),
-    question('c'), question('x'), question('up', [{ to: 'q' }]),
+    question('q', [{ to: 'a' }, { to: 'r', direction: 'none' }, { to: 'next' }]),
+    question('before', [{ to: 'q' }]),
+    viz('basis', [{ to: 'q' }, { to: 'a' }]),
+    viz('a', [{ to: 'deeper' }]), viz('r'), viz('deeper'), viz('far', [{ to: 'deeper' }]), question('next'),
   ];
-  const edges = edgesOf(nodes);
-  expect([...reachable(edges, 'q')]).toEqual([['q', 0], ['a', 1], ['b', 2], ['c', 2]]);
-  expect([...reachable(edges, 'c')].map(([id]) => id)).toEqual(['c', 'a', 'b', 'q']);
-  const sub = subgraph({ nodes, edges }, reachable(edges, 'q').keys());
-  expect(sub.nodes.map(node => node.id)).toEqual(['q', 'a', 'b', 'c']);
-  expect(sub.edges.map(edge => edge.id).sort()).toEqual(['a--c', 'a->b', 'b->q', 'q->a']);
+  const graph = { nodes, edges: edgesOf(nodes) };
+  const view = questionView(graph, 'q');
+  expect(view.answers.map(node => node.id)).toEqual(['a', 'r']);
+  expect(view.prerequisites.map(node => node.id)).toEqual(['before', 'basis']);
+  expect(view.followUps.map(node => node.id)).toEqual(['next']);
+
+  const scene = questionScene(graph, 'q');
+  expect([...scene.full].sort()).toEqual(['a', 'r']);
+  expect([...scene.near].sort()).toEqual(['basis', 'deeper']);
+  const opened = questionScene(graph, 'q', ['deeper']);
+  expect([...opened.near].sort()).toEqual(['basis', 'far']);
+
+  const sub = subgraph(graph, ['q', 'a', 'basis']);
+  expect(sub.edges.map(edge => edge.id).sort()).toEqual(['basis->a', 'basis->q', 'q->a']);
 });

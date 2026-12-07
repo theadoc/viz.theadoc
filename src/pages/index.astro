@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import { loadGraph, questionGraph, questionsOf } from '../content.ts';
+import { questionView } from '../../app/graph.ts';
+import { loadGraph, questionsOf } from '../content.ts';
 
 const graph = loadGraph();
-const cards = questionsOf(graph).map(question => ({ question, ...questionGraph(graph, question.id) }));
+const cards = questionsOf(graph).map(question => ({ question, vizzes: questionView(graph, question.id).answers }));
 ---
 <Base title="viz.theadoc: see how things work" description="Questions answered with visualizations you can touch, each showing one insight.">
   <script is:inline slot="head">

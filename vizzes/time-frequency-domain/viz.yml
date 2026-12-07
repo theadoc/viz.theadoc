@@ -18,3 +18,6 @@ presets:
   - { label: Square-ish, values: { amplitude1: 1, frequency1: 1, phase1: 0, amplitude2: 0.35, frequency2: 3, phase2: 0, amplitude3: 0.2, frequency3: 5, phase3: 0 } }
   - { label: Beat, values: { amplitude1: 1, frequency1: 4, phase1: 0, amplitude2: 1, frequency2: 4.5, phase2: 0, amplitude3: 0 } }
   - { label: Cancel out, values: { amplitude1: 1, frequency1: 2, phase1: 0, amplitude2: 1, frequency2: 2, phase2: 180, amplitude3: 0 } }
+links:
+  - { to: frequency-encoding }
+  - { to: kspace-centre-edge }

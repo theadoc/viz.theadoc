@@ -10,6 +10,8 @@ import { readFile } from 'node:fs/promises';
 import { launch, serve } from './serve.mjs';
 import { vizChecker } from './viz-check.mjs';
 
+const { questionView } = await import('../app/graph.ts');
+
 const dist = new URL('../dist/', import.meta.url);
 const { origin, close } = await serve();
 
@@ -119,11 +121,13 @@ async function checkHost(page) {
   for (const question of questions) {
     await page.goto(`${origin}/q/${question.id}/`);
     if (await page.locator('h1').textContent() !== question.title) problems.push(`/q/${question.id}/ has the wrong h1`);
-    const node = page.locator(`.react-flow__node[data-id="${question.id}"]`);
-    try {
-      await node.waitFor({ timeout: 5000 });
-    } catch {
-      problems.push(`/q/${question.id}/ does not draw its graph`);
+    // Its answers in full; the question itself is the heading, not a node.
+    for (const answer of questionView(graph, question.id).answers) {
+      try {
+        await page.locator(`.react-flow__node[data-id="${answer.id}"]:not(.near)`).waitFor({ timeout: 5000 });
+      } catch {
+        problems.push(`/q/${question.id}/ does not draw its answer ${answer.id}`);
+      }
     }
   }
   return problems;

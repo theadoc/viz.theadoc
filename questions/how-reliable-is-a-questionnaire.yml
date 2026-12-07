@@ -1,5 +1,5 @@
 title: How reliable is a questionnaire?
 tags: [statistics, psychometrics, reliability]
 links:
-  - { to: cronbachs-alpha, weight: 1 }
-  - { to: cohens-kappa, weight: 0.7 }
+  - { to: cronbachs-alpha }
+  - { to: cohens-kappa }

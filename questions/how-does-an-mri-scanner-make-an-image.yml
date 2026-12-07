@@ -1,10 +1,11 @@
 title: How does an MRI scanner make an image?
 tags: [physics, MRI, imaging]
 links:
-  - { to: proton-spin, weight: 0.8 }
-  - { to: coil-sum, weight: 0.9 }
-  - { to: frequency-encoding, weight: 0.9 }
-  - { to: kspace-filling, weight: 1 }
-  - { to: kspace-centre-edge, weight: 0.8 }
-  - { to: kspace-skipped-lines, weight: 0.5 }
-  - { to: kspace-bad-sample, weight: 0.4 }
+  - { to: proton-spin }
+  - { to: coil-sum }
+  - { to: frequency-encoding }
+  - { to: kspace-filling }
+  - { to: kspace-centre-edge }
+  - { to: kspace-skipped-lines }
+  - { to: kspace-bad-sample }
+  - { to: how-does-fmri-work }

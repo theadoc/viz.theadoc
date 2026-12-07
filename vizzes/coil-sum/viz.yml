@@ -10,6 +10,4 @@ presets:
   - { label: One turn, values: { kx: 1, ky: 0 } }
   - { label: Fine twist, values: { kx: 5, ky: 3 } }
 links:
-  - { to: proton-spin, weight: 0.8 }
-  - { to: kspace-filling, direction: back, weight: 1 }
-  - { to: imaginary-numbers, weight: 0.4 }
+  - { to: kspace-filling }

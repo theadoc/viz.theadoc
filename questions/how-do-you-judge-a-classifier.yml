@@ -1,6 +1,6 @@
 title: How do you judge a classifier?
 tags: [statistics, classification, machine learning]
 links:
-  - { to: matthews-correlation-coefficient, weight: 1 }
-  - { to: roc-auc, weight: 1 }
-  - { to: cohens-kappa, weight: 0.5 }
+  - { to: matthews-correlation-coefficient }
+  - { to: roc-auc }
+  - { to: cohens-kappa }

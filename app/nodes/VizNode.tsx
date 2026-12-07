@@ -3,7 +3,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { VizNode as Viz } from '../graph.ts';
 import { ParamForm } from '../ParamForm.tsx';
-import { EagerContext, useStore, useValues } from '../store.ts';
+import { EagerContext, OpenedContext, useStore, useValues } from '../store.ts';
 import { VizFrame } from '../VizFrame.tsx';
 
 export type VizFlowNode = Node<{ viz: Viz }, 'viz'>;
@@ -35,7 +35,7 @@ export function VizNode({ data: { viz } }: NodeProps<VizFlowNode>) {
   return (
     <div ref={wrap} className="viz-node grid w-[420px] gap-2 rounded-xl border border-line bg-surface p-3 shadow-sm">
       <Handle type="target" position={Position.Left} isConnectable={false} />
-      <Header viz={viz} full={full} onEnlarge={enlarge} />
+      <Header viz={viz} full={full} onEnlarge={enlarge} closable />
       <div className="nodrag nowheel nopan contents">
         <VizFrame viz={viz} values={values} onSet={set} lazy={!eager} />
       </div>
@@ -53,7 +53,10 @@ export function VizNode({ data: { viz } }: NodeProps<VizFlowNode>) {
   );
 }
 
-export function Header({ viz, full, onEnlarge }: { viz: Viz; full: boolean; onEnlarge?: () => void }) {
+type HeaderProps = { viz: Viz; full: boolean; onEnlarge?: () => void; closable?: boolean };
+
+export function Header({ viz, full, onEnlarge, closable = false }: HeaderProps) {
+  const { opened, close } = useContext(OpenedContext);
   return (
     <header className="drag-handle flex cursor-grab items-start gap-2">
       <p className="m-0 min-w-0 flex-1 text-sm">
@@ -68,6 +71,19 @@ export function Header({ viz, full, onEnlarge }: { viz: Viz; full: boolean; onEn
           {full ? '✕' : '⤢'}
         </button>
       )}
+      {closable && !full && opened.has(viz.id) && <CloseButton onClose={() => close(viz.id)} />}
     </header>
+  );
+}
+
+/** Shrinks a node the reader opened back into the faint ones around it. */
+export function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button" onClick={onClose} aria-label="Shrink" title="Shrink"
+      className="nodrag rounded border border-line px-1.5 text-base leading-6 hover:bg-tint"
+    >
+      −
+    </button>
   );
 }

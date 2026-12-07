@@ -3,5 +3,3 @@ insight: Measuring only every other line of k-space halves the scan time but fol
 tags: [physics, MRI, k-space, Fourier analysis, aliasing, imaging]
 params:
   every: { type: number, label: Measure every nth line, min: 1, max: 4, step: 1, default: 2 }
-links:
-  - { to: kspace-centre-edge, weight: 0.6 }

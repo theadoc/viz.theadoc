@@ -1,7 +1,8 @@
 title: What does linear regression do?
 tags: [statistics, regression]
 links:
-  - { to: linear-regression, weight: 1 }
-  - { to: squared-errors, weight: 0.5 }
-  - { to: mse, weight: 0.5 }
-  - { to: multiple-regression-plane, weight: 0.6 }
+  - { to: linear-regression }
+  - { to: squared-errors }
+  - { to: mse }
+  - { to: multiple-regression-plane }
+  - { to: what-goes-wrong-when-two-predictors-overlap }

@@ -1,6 +1,6 @@
 title: How does a magnetic field act on a charge?
 tags: [physics, magnetism]
 links:
-  - { to: magnetic-field, weight: 1 }
-  - { to: field-distortion, weight: 0.5 }
-  - { to: proton-spin, weight: 0.5 }
+  - { to: magnetic-field }
+  - { to: field-distortion }
+  - { to: proton-spin }

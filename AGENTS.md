@@ -2,7 +2,7 @@
 
 ## Core idea
 
-Gain visual intuition for just about anything. A static site that shows a graph of questions ("How does fMRI work?") and visualizations. Each viz shows one insight, a single sentence such as "Paramagnetic particles pull field lines in, diamagnetic ones push them out." Weighted links connect any two nodes: an arrow one way, both ways, or a plain line. An arrow A → B reads "A builds on B": a question points to the vizzes that answer it, and a viz to the vizzes it builds on.
+Gain visual intuition for just about anything. A static site that shows a graph of questions ("How does fMRI work?") and visualizations. Each viz shows one insight, a single sentence such as "Paramagnetic particles pull field lines in, diamagnetic ones push them out." Links connect any two nodes: an arrow one way, both ways, or a plain line. An arrow A → B reads "A leads to B": a question points to the vizzes that answer it and to its follow-up questions, and a viz to the vizzes that build on it.
 
 ## Structure
 
@@ -23,7 +23,7 @@ doc/contract.md holds the rules for a viz, its files and its API. Read it before
 2. Read doc/contract.md and the one or two nearest vizzes. Nothing else is needed first.
 3. `npm run new -- <id> "<Title>" "<Insight sentence.>"` writes a working viz to start from.
 4. `npm run check && npm run build && npm run smoke -- <id>`.
-5. Link it from the questions and vizzes that build on it, then `npm run catalog`.
+5. Link it from the questions it answers and the vizzes it builds on, and to the vizzes that build on it, then `npm run catalog`.
 
 To generate vizzes with a local model, and review them in the drafts viewer, see doc/drafts.md.
 

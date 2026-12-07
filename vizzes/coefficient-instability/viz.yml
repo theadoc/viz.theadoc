@@ -8,5 +8,3 @@ presets:
   - { label: Copies, values: { independence: 0 } }
   - { label: Overlapping, values: { independence: 10 } }
   - { label: Independent, values: { independence: 100 } }
-links:
-  - { to: redundant-error-valley, weight: 0.9 }

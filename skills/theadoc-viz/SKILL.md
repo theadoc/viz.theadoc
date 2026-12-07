@@ -15,7 +15,7 @@ Make a small interactive picture that demonstrates one insight. Use the user's t
 - Import `{ viz }` from `'viz'`. `viz.subscribe(values => …)` runs immediately and after each parameter change. Use plain JavaScript with strict TypeScript checkJs. Convert values with `Number()` or `String()` and use JSDoc for DOM types.
 - Use the host's .fill and .readout classes and its color variables (--ink, --muted, --line, --paper, --accent, --tint, --warm, --cool, --error). Use SVG with a viewBox or resize a canvas with ResizeObserver. Draw immediately and keep the initial picture still. Start any motion or sound only after user interaction.
 - Use at most 40 visible words inside the frame. Use axis labels, legends, short control labels and numeric readouts. Keep exposition, quizzes, scores and feedback out of the picture.
-- Keep source offline and sandbox-compatible. Use no external URLs, network calls, storage or remote assets. Declare `three` or `katex` in `libraries` when importing them. Use only repo helper paths known from this skill or supplied by the user. Omit graph links unless the user supplies valid IDs. A link `{ to: known-id, weight: 0.8 }` means this viz builds on that node.
+- Keep source offline and sandbox-compatible. Use no external URLs, network calls, storage or remote assets. Declare `three` or `katex` in `libraries` when importing them. Use only repo helper paths known from this skill or supplied by the user. Omit graph links unless the user supplies valid IDs. A link `{ to: known-id }` means this viz leads to that node (it builds on this one); `{ to: known-id, direction: back }` means this viz builds on that node.
 
 ## Optional interactive preview
 

@@ -7,3 +7,5 @@ params:
 presets:
   - { label: First eigenvector, values: { angle: 30 } }
   - { label: Second eigenvector, values: { angle: 120 } }
+links:
+  - { to: covariance-eigenvectors }

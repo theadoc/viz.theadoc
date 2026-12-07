@@ -10,5 +10,4 @@ params:
 presets:
   - { label: Best fit, values: { wide: 0, thin: 0 } }
 links:
-  - { to: multiple-regression-plane, weight: 0.9 }
-  - { to: covariance-eigenvectors, weight: 0.9 }
+  - { to: redundant-error-valley }

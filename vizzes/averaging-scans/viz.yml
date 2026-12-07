@@ -9,5 +9,3 @@ presets:
   - { label: First task block, values: { scans: 20 } }
   - { label: All 60 scans, values: { scans: 60 } }
   - { label: No noise, values: { noise: 0 } }
-links:
-  - { to: activation-in-kspace, weight: 0.6 }

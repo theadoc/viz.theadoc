@@ -4,3 +4,5 @@ tags: [mathematics, complex numbers, imaginary numbers, rotation]
 params:
   re: { type: number, label: Real part, min: -4, max: 4, step: 1, default: 2 }
   im: { type: number, label: Imaginary part, min: -4, max: 4, step: 1, default: 0 }
+links:
+  - { to: coil-sum }
