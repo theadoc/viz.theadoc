@@ -8,7 +8,7 @@
 //   npm run bench -- [ids…]   each existing viz's title and insight as the brief, the viz itself left out of the examples
 //
 // Options: --model (VIZ_MODEL, default qwen4-q3), --id, --notes, --examples 2,
-// --repairs 2, --temperature 0.7, --timeout 900 (seconds per call).
+// --repairs 2, --temperature 0.7, --timeout 900 (seconds per call; with --cloud, seconds without data).
 // Ollama runs at VIZ_OLLAMA_URL, by default http://localhost:11434. With --cloud the
 // drafts come from an OpenAI-compatible API instead: VIZ_CLOUD_URL (its base, ending
 // in /v1), VIZ_CLOUD_KEY and VIZ_CLOUD_MODEL, kept in .env (see .env.example).
@@ -120,35 +120,70 @@ async function chatOllama(messages) {
   };
 }
 
+/** Reply tokens streamed so far by the cloud API, for the waiting line. */
+let streamedTokens = 0;
+
 /**
- * An OpenAI-compatible chat completion at VIZ_CLOUD_URL.
+ * An OpenAI-compatible chat completion at VIZ_CLOUD_URL. It streams, so the
+ * headers arrive at once: fetch gives up on headers after 300 s, whatever --timeout says.
+ * --timeout is the longest wait with nothing received, so a slow but steady reply finishes.
  * @param {Array<{ role: string, content: string }>} messages
  * @returns {Promise<{ reply: string, stats: Record<string, number> }>}
  */
 async function chatCloud(messages) {
   const started = Date.now();
   const url = `${String(endpoint).replace(/\/+$/, '')}/chat/completions`;
+  const idle = new AbortController();
+  let silence = setTimeout(() => idle.abort(), Number(options.timeout) * 1000);
+  const heard = () => { clearTimeout(silence); silence = setTimeout(() => idle.abort(), Number(options.timeout) * 1000); };
+  const failed = (/** @type {any} */ error) => new Error(idle.signal.aborted
+    ? `Cloud API at ${url}: nothing received for ${options.timeout} s (--timeout).`
+    : `Cloud API at ${url}: ${error.cause?.code ?? error.name}.`);
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.VIZ_CLOUD_KEY}` },
     // As think: false for Ollama; servers that run Qwen through vLLM or SGLang honour it.
     body: JSON.stringify({
-      model, messages, stream: false, max_tokens: numPredict, temperature: Number(options.temperature),
+      model, messages, stream: true, stream_options: { include_usage: true },
+      max_tokens: numPredict, temperature: Number(options.temperature),
       chat_template_kwargs: { enable_thinking: false },
     }),
-    signal: AbortSignal.timeout(Number(options.timeout) * 1000),
-  }).catch(error => {
-    throw new Error(`Cloud API at ${url}: ${error.cause?.code ?? error.name}.`);
-  });
-  if (!response.ok) throw new Error(`Cloud API: HTTP ${response.status} ${await response.text()}`);
-  const data = await response.json();
-  const outputTokens = data.usage?.completion_tokens ?? 0;
-  const seconds = (Date.now() - started) / 1000;
+    signal: idle.signal,
+  }).catch(error => { clearTimeout(silence); throw failed(error); });
+  if (!response.ok || !response.body) throw new Error(`Cloud API: HTTP ${response.status} ${await response.text()}`);
+  let reply = '', buffer = '', firstToken = 0;
+  /** @type {{ prompt_tokens?: number, completion_tokens?: number } | undefined} */
+  let usage;
+  streamedTokens = 0;
+  try {
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let read = await reader.read(); !read.done; read = await reader.read()) {
+      heard();
+      buffer += read.value;
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+      for (const line of lines) {
+        const payload = line.startsWith('data:') ? line.slice(5).trim() : '';
+        if (!payload || payload === '[DONE]') continue;
+        const data = JSON.parse(payload);
+        if (data.error) throw new Error(`Cloud API: ${data.error.message ?? JSON.stringify(data.error)}`);
+        const delta = data.choices?.[0]?.delta?.content;
+        if (delta) { reply += delta; streamedTokens++; firstToken ||= Date.now(); }
+        if (data.usage) usage = data.usage;
+      }
+    }
+  } catch (error) {
+    throw error instanceof Error && error.message.startsWith('Cloud API') ? error : failed(error);
+  } finally {
+    clearTimeout(silence);
+  }
+  const outputTokens = usage?.completion_tokens ?? streamedTokens;
+  const seconds = (Date.now() - (firstToken || started)) / 1000;
   return {
     // A model that thinks anyway may put its reasoning before the reply.
-    reply: (data.choices?.[0]?.message?.content ?? '').replace(/^\s*<think>[\s\S]*?<\/think>\s*/, ''),
+    reply: reply.replace(/^\s*<think>[\s\S]*?<\/think>\s*/, ''),
     stats: {
-      promptTokens: data.usage?.prompt_tokens ?? 0, outputTokens,
+      promptTokens: usage?.prompt_tokens ?? 0, outputTokens,
       tokensPerSecond: seconds ? Math.round(outputTokens / seconds * 10) / 10 : 0,
     },
   };
@@ -242,11 +277,22 @@ async function generate(brief, check, { bench = false } = {}) {
       progress(`${request} from ${model}`);
     }
     const waiting = importedReply === undefined
-      ? setInterval(() => progress(`Waiting for ${service} (${Math.round((Date.now() - callStart) / 1000)} s elapsed)`), 10_000)
+      ? setInterval(() => progress(`Waiting for ${service} (${Math.round((Date.now() - callStart) / 1000)} s elapsed${
+        cloud ? `, ${streamedTokens} tokens so far` : ''})`), 10_000)
       : undefined;
-    const { reply, stats } = importedReply === undefined
-      ? await chat(messages).finally(() => clearInterval(waiting))
-      : { reply: importedReply, stats: {} };
+    /** @type {{ reply: string, stats: Record<string, number> }} */
+    let answer;
+    try {
+      answer = importedReply === undefined
+        ? await chat(messages).finally(() => clearInterval(waiting))
+        : { reply: importedReply, stats: {} };
+    } catch (error) {
+      // A failed repair keeps the drafts so far; a failed first draft ends the run.
+      if (!best) throw error;
+      progress(`Gave up on this repair: ${/** @type {Error} */ (error).message}`);
+      break;
+    }
+    const { reply, stats } = answer;
     const seconds = Math.round((Date.now() - callStart) / 1000);
     if (importedReply === undefined) progress(`${service} replied in ${seconds} s (${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s)`);
     await writeFile(new URL('reply.md', folder), reply);
