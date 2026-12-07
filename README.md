@@ -14,6 +14,14 @@ npm run catalog  # rewrite vizzes/INDEX.md after adding or changing a viz
 
 See AGENTS.md for the workflow, doc/contract.md for how to write a viz, doc/ for the formats.
 
+## Deploying
+
+```sh
+mise run deploy   # build and publish to viz.theadoc.de (DEPLOY_TARGET overrides root@theadoc.de)
+```
+
+`deploy/deploy.sh` builds `dist/`, uploads it as a new release to `/srv/viz/releases/` on the host prepared by theadoc-infra, and `deploy/install.sh` switches `/srv/viz/current` to it and writes the Caddy site.
+
 ## Generating vizzes with a local model
 
 ```sh
