@@ -131,7 +131,11 @@ async function chatCloud(messages) {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.VIZ_CLOUD_KEY}` },
-    body: JSON.stringify({ model, messages, stream: false, max_tokens: numPredict, temperature: Number(options.temperature) }),
+    // As think: false for Ollama; servers that run Qwen through vLLM or SGLang honour it.
+    body: JSON.stringify({
+      model, messages, stream: false, max_tokens: numPredict, temperature: Number(options.temperature),
+      chat_template_kwargs: { enable_thinking: false },
+    }),
     signal: AbortSignal.timeout(Number(options.timeout) * 1000),
   }).catch(error => {
     throw new Error(`Cloud API at ${url}: ${error.cause?.code ?? error.name}.`);
@@ -141,7 +145,8 @@ async function chatCloud(messages) {
   const outputTokens = data.usage?.completion_tokens ?? 0;
   const seconds = (Date.now() - started) / 1000;
   return {
-    reply: data.choices?.[0]?.message?.content ?? '',
+    // A model that thinks anyway may put its reasoning before the reply.
+    reply: (data.choices?.[0]?.message?.content ?? '').replace(/^\s*<think>[\s\S]*?<\/think>\s*/, ''),
     stats: {
       promptTokens: data.usage?.prompt_tokens ?? 0, outputTokens,
       tokensPerSecond: seconds ? Math.round(outputTokens / seconds * 10) / 10 : 0,

@@ -1,9 +1,12 @@
+# Kept out of task output.
+redactions = ["*_KEY"]
+
 [tools]
 node = "26"
 
 [env]
 # Settings and secrets for the generator, such as the cloud API's key; see .env.example.
-_.file = { path = ".env", redact = true }
+_.file = ".env"
 
 [tasks.dev]
 description = "Build the vizzes and serve the site with live reload, drafts viewer at /drafts/; joins a server already running"
