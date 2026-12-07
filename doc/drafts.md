@@ -22,6 +22,10 @@ mise run draft "Pendulum period" "A longer pendulum swings more slowly, whatever
 
 Neither task starts a server: the viewer is part of `mise run dev`, and the tasks print its address when it runs. Generating needs no server of its own, so `dev`, `draft` and `bench` run side by side in any order. A second `mise run dev` joins the running server and follows its log. Ollama must be running (`ollama serve`). `VIZ_OLLAMA_URL` points elsewhere, and `VIZ_DRAFTS_URL` overrides the viewer address that the tasks print. Without mise, use `npm run generate -- --title … --insight …` and `npm run bench -- [ids…]`.
 
+## Draft with a cloud model
+
+`mise run draft-cloud` and `mise run bench-cloud` take the same arguments as `draft` and `bench`, but ask a model behind an OpenAI-compatible API (`/v1/chat/completions`) instead of Ollama. Copy `.env.example` to `.env` and fill in `VIZ_CLOUD_KEY`; `VIZ_CLOUD_URL` is the API's base, ending in `/v1`, and `VIZ_CLOUD_MODEL` the default model, which `--model` overrides. mise loads `.env` for every task, and `.env` is not committed. Without mise, pass `--cloud` to `npm run generate` or `npm run bench` with those variables set.
+
 The generator prints the current attempt, an elapsed-time update every 10 seconds while waiting for Ollama, the files it received, and each check as it starts. Each saved attempt reports its tier, folder, and first diagnostic if a check failed.
 
 ## Import a reply from Copilot

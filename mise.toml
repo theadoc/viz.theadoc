@@ -1,6 +1,10 @@
 [tools]
 node = "26"
 
+[env]
+# Settings and secrets for the generator, such as the cloud API's key; see .env.example.
+_.file = { path = ".env", redact = true }
+
 [tasks.dev]
 description = "Build the vizzes and serve the site with live reload, drafts viewer at /drafts/; joins a server already running"
 run = "npm run dev"
@@ -25,9 +29,29 @@ node scripts/generate.mjs --title "$usage_title" --insight "$usage_insight" \
   ${usage_id:+--id "$usage_id"} ${usage_repairs:+--repairs "$usage_repairs"}
 '''
 
+[tasks.draft-cloud]
+description = "Generate a viz draft with a model behind an OpenAI-compatible API (VIZ_CLOUD_* in .env); watch it in the drafts viewer of mise run dev"
+usage = '''
+arg "<title>" help="The viz's title, such as \"Sine wave\""
+arg "<insight>" help="The one sentence it shows, ending in a full stop"
+flag "-m --model <model>" help="The API's model; VIZ_CLOUD_MODEL by default"
+flag "--notes <notes>" help="Hints for the model, such as what to draw"
+flag "--id <id>" help="The viz's id; from the title by default"
+flag "--repairs <n>" help="How many repairs after the first draft; 2 by default"
+'''
+run = '''
+node scripts/generate.mjs --cloud --title "$usage_title" --insight "$usage_insight" \
+  ${usage_model:+--model "$usage_model"} ${usage_notes:+--notes "$usage_notes"} \
+  ${usage_id:+--id "$usage_id"} ${usage_repairs:+--repairs "$usage_repairs"}
+'''
+
 [tasks.bench]
 description = "Generate every viz, or the ones named, from its title and insight: mise run bench [ids…] [--model m]"
 run = "node scripts/generate.mjs --bench"
+
+[tasks.bench-cloud]
+description = "As bench, with the model behind the cloud API (VIZ_CLOUD_* in .env): mise run bench-cloud [ids…] [--model m]"
+run = "node scripts/generate.mjs --bench --cloud"
 
 [tasks.deploy]
 description = "Build the static site and deploy it to viz.theadoc.de (DEPLOY_TARGET overrides root@theadoc.de)"

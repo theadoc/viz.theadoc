@@ -7,3 +7,4 @@ public/graph.json
 *.tsbuildinfo
 .cache/
 /drafts/
+.env

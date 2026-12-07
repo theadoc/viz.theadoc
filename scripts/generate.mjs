@@ -9,7 +9,9 @@
 //
 // Options: --model (VIZ_MODEL, default qwen4-q3), --id, --notes, --examples 2,
 // --repairs 2, --temperature 0.7, --timeout 900 (seconds per call).
-// Ollama runs at VIZ_OLLAMA_URL, by default http://localhost:11434.
+// Ollama runs at VIZ_OLLAMA_URL, by default http://localhost:11434. With --cloud the
+// drafts come from an OpenAI-compatible API instead: VIZ_CLOUD_URL (its base, ending
+// in /v1), VIZ_CLOUD_KEY and VIZ_CLOUD_MODEL, kept in .env (see .env.example).
 // Every attempt adds one line to drafts/runs.jsonl. See doc/roadmap.md.
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -33,9 +35,9 @@ import { vizChecker } from './viz-check.mjs';
 const { values: options, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    bench: { type: 'boolean' },
+    bench: { type: 'boolean' }, cloud: { type: 'boolean' },
     reply: { type: 'string' },
-    model: { type: 'string', default: process.env.VIZ_MODEL ?? 'qwen4-q3' },
+    model: { type: 'string' },
     title: { type: 'string' }, insight: { type: 'string' }, notes: { type: 'string' }, id: { type: 'string' },
     examples: { type: 'string', default: '2' }, repairs: { type: 'string', default: '2' },
     temperature: { type: 'string', default: '0.7' }, timeout: { type: 'string', default: '900' },
@@ -44,8 +46,16 @@ const { values: options, positionals } = parseArgs({
 if (options.reply !== undefined && options.bench) throw new Error('--reply cannot be used with --bench.');
 const importedReply = options.reply === undefined ? undefined : await readFile(options.reply, 'utf8');
 const importedFiles = importedReply === undefined ? undefined : parseFiles(importedReply.replace(/\r\n/g, '\n'));
-const model = options.reply === undefined ? options.model : 'imported';
-const endpoint = process.env.VIZ_OLLAMA_URL ?? 'http://localhost:11434';
+const cloud = options.cloud ?? false;
+const modelName = options.model ?? (cloud ? process.env.VIZ_CLOUD_MODEL : process.env.VIZ_MODEL ?? 'qwen4-q3');
+const endpoint = cloud ? process.env.VIZ_CLOUD_URL : process.env.VIZ_OLLAMA_URL ?? 'http://localhost:11434';
+const service = cloud && endpoint ? new URL(endpoint).host : 'Ollama';
+if (cloud && options.reply === undefined) {
+  const missing = ['VIZ_CLOUD_URL', 'VIZ_CLOUD_KEY'].filter(name => !process.env[name]);
+  if (!modelName) missing.push('VIZ_CLOUD_MODEL (or --model)');
+  if (missing.length) throw new Error(`--cloud needs ${missing.join(', ')}: set them in .env (see .env.example).`);
+}
+const model = options.reply === undefined ? /** @type {string} */ (modelName) : 'imported';
 // The viewer is the dev server's: run `mise run dev` alongside to watch the drafts come in.
 const viewer = draftsViewer();
 const viewerHint = viewer ?? 'the drafts viewer (start it with: mise run dev)';
@@ -79,12 +89,20 @@ async function filesOf(id) {
  * @returns {Promise<{ reply: string, stats: Record<string, number> }>}
  */
 async function chat(messages) {
+  return cloud ? chatCloud(messages) : chatOllama(messages);
+}
+
+/**
+ * @param {Array<{ role: string, content: string }>} messages
+ * @returns {Promise<{ reply: string, stats: Record<string, number> }>}
+ */
+async function chatOllama(messages) {
   const characters = messages.reduce((total, message) => total + message.content.length, 0);
   const num_ctx = Math.max(numCtx, Math.ceil((characters / 3 + numPredict) / 4096) * 4096);
   const response = await fetch(new URL('/api/chat', endpoint), {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: options.model, messages, stream: false, think: false,
+      model, messages, stream: false, think: false,
       options: { num_ctx, num_predict: numPredict, temperature: Number(options.temperature) },
     }),
     signal: AbortSignal.timeout(Number(options.timeout) * 1000),
@@ -98,6 +116,35 @@ async function chat(messages) {
     stats: {
       num_ctx, promptTokens: data.prompt_eval_count ?? 0, outputTokens: data.eval_count ?? 0,
       tokensPerSecond: data.eval_duration ? Math.round(data.eval_count / (data.eval_duration / 1e9) * 10) / 10 : 0,
+    },
+  };
+}
+
+/**
+ * An OpenAI-compatible chat completion at VIZ_CLOUD_URL.
+ * @param {Array<{ role: string, content: string }>} messages
+ * @returns {Promise<{ reply: string, stats: Record<string, number> }>}
+ */
+async function chatCloud(messages) {
+  const started = Date.now();
+  const url = `${String(endpoint).replace(/\/+$/, '')}/chat/completions`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.VIZ_CLOUD_KEY}` },
+    body: JSON.stringify({ model, messages, stream: false, max_tokens: numPredict, temperature: Number(options.temperature) }),
+    signal: AbortSignal.timeout(Number(options.timeout) * 1000),
+  }).catch(error => {
+    throw new Error(`Cloud API at ${url}: ${error.cause?.code ?? error.name}.`);
+  });
+  if (!response.ok) throw new Error(`Cloud API: HTTP ${response.status} ${await response.text()}`);
+  const data = await response.json();
+  const outputTokens = data.usage?.completion_tokens ?? 0;
+  const seconds = (Date.now() - started) / 1000;
+  return {
+    reply: data.choices?.[0]?.message?.content ?? '',
+    stats: {
+      promptTokens: data.usage?.prompt_tokens ?? 0, outputTokens,
+      tokensPerSecond: seconds ? Math.round(outputTokens / seconds * 10) / 10 : 0,
     },
   };
 }
@@ -190,13 +237,13 @@ async function generate(brief, check, { bench = false } = {}) {
       progress(`${request} from ${model}`);
     }
     const waiting = importedReply === undefined
-      ? setInterval(() => progress(`Waiting for Ollama (${Math.round((Date.now() - callStart) / 1000)} s elapsed)`), 10_000)
+      ? setInterval(() => progress(`Waiting for ${service} (${Math.round((Date.now() - callStart) / 1000)} s elapsed)`), 10_000)
       : undefined;
     const { reply, stats } = importedReply === undefined
       ? await chat(messages).finally(() => clearInterval(waiting))
       : { reply: importedReply, stats: {} };
     const seconds = Math.round((Date.now() - callStart) / 1000);
-    if (importedReply === undefined) progress(`Ollama replied in ${seconds} s (${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s)`);
+    if (importedReply === undefined) progress(`${service} replied in ${seconds} s (${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s)`);
     await writeFile(new URL('reply.md', folder), reply);
     const parsed = importedFiles ?? parseFiles(reply);
     progress(`Reply files: ${Object.keys(parsed).join(', ') || 'none found'}`);
