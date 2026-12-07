@@ -21,6 +21,7 @@ import { problems as graphProblems } from '../app/graph.ts';
 import { buildErrors, buildFrame } from './build-vizzes.mjs';
 import { idPattern, loadContent, readViz, root, rootPath } from './content.mjs';
 import { buildMessages, files, mergeFiles, parseFiles, rankExamples, repairMessage, tierOf, tiers } from './draft.mjs';
+import { draftsViewer } from './dev-server.mjs';
 import { launch, serve } from './serve.mjs';
 import { vizChecker } from './viz-check.mjs';
 
@@ -45,7 +46,9 @@ const importedReply = options.reply === undefined ? undefined : await readFile(o
 const importedFiles = importedReply === undefined ? undefined : parseFiles(importedReply.replace(/\r\n/g, '\n'));
 const model = options.reply === undefined ? options.model : 'imported';
 const endpoint = process.env.VIZ_OLLAMA_URL ?? 'http://localhost:11434';
-const viewer = process.env.VIZ_DRAFTS_URL ?? 'http://localhost:4321/drafts/';
+// The viewer is the dev server's: run `mise run dev` alongside to watch the drafts come in.
+const viewer = draftsViewer();
+const viewerHint = viewer ?? 'the drafts viewer (start it with: mise run dev)';
 // Ollama reloads a model whenever num_ctx changes, so it stays at this floor unless a prompt needs more.
 const numCtx = 16384, numPredict = 6144;
 const drafts = new URL('drafts/', root);
@@ -247,6 +250,7 @@ if (options.bench) {
 
 await mkdir(drafts, { recursive: true });
 console.log(`${model}, run ${runId}. Starting the browser for draft checks.`);
+console.log(viewer ? `Watch the drafts come in at ${viewer}` : 'Run `mise run dev` in another terminal to watch the drafts come in.');
 const { origin, close } = await serve(drafts);
 const browser = await launch();
 /** @type {Array<{ id: string, tier: Tier, folder: string, attempt: number, seconds: number }>} */
@@ -263,8 +267,8 @@ if (options.bench) {
   console.log(`\n| viz | tier | attempts | seconds |\n|---|---|---|---|`);
   for (const result of results) console.log(`| ${result.id} | ${result.tier} | ${result.attempt} | ${result.seconds} |`);
   console.log(`\n${tiers.map(tier => `${tier}: ${results.filter(result => result.tier === tier).length}/${results.length}`).join(', ')}`);
-  console.log(`Compare each with its original: ${viewer} (mise run drafts)`);
+  console.log(`Compare each with its original: ${viewerHint}`);
 } else {
   const [result] = results;
-  console.log(`\nBest: ${result.tier}, ${result.folder}\nReview and promote it: ${viewer}#${runId}_${result.id} (mise run drafts)`);
+  console.log(`\nBest: ${result.tier}, ${result.folder}\nReview and promote it: ${viewer ? `${viewer}#${runId}_${result.id}` : viewerHint}`);
 }

@@ -26,8 +26,7 @@ mise run deploy   # build and publish to viz.theadoc.de (DEPLOY_TARGET overrides
 
 ```sh
 mise run draft "Sine wave" "Raising the frequency squeezes more cycles into the same span."
-mise run drafts   # the drafts viewer at http://localhost:4321/drafts/: review, compare, promote
 mise run bench -- mse bezier   # existing vizzes as briefs, each compared with its original
 ```
 
-A model in Ollama (`qwen4-q3` by default) writes the viz. Each draft is checked as `npm run check` and `npm run smoke` check a viz and repaired from the problems found. Drafts stay in `drafts/`, which is not committed, until you promote one from the viewer. See doc/drafts.md.
+Watch, review and promote the drafts at `/drafts/` on the server of `mise run dev`. A model in Ollama (`qwen4-q3` by default) writes the viz. Each draft is checked as `npm run check` and `npm run smoke` check a viz and repaired from the problems found. Drafts stay in `drafts/`, which is not committed, until you promote one from the viewer. See doc/drafts.md.

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/build-vizzes.mjs && astro dev",
+    "dev": "node scripts/dev.mjs",
     "build": "node scripts/check.mjs && node scripts/build-vizzes.mjs && astro build && node scripts/previews.mjs",
     "preview": "astro preview",
     "check": "node scripts/check.mjs && tsc --noEmit && astro check",

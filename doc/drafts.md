@@ -5,8 +5,8 @@ A local model in Ollama writes a viz from a title and an insight. `scripts/gener
 ## Quick start
 
 ```sh
+mise run dev             # the site, and the viewer at /drafts/ (its address is printed)
 mise run draft "Pendulum period" "A longer pendulum swings more slowly, whatever its weight."
-mise run drafts          # open the viewer at http://localhost:4321/drafts/
 ```
 
 `mise run draft` takes these options:
@@ -20,7 +20,7 @@ mise run drafts          # open the viewer at http://localhost:4321/drafts/
 
 `mise run bench [ids…] [--model m] [--repairs n]` generates each named viz, or every viz, from its own title and insight. The viz itself is left out of the examples, so each draft can be compared with the viz it imitates.
 
-Both tasks start the dev server in the background (`npx astro dev stop` stops it), so the viewer is ready. Ollama must be running (`ollama serve`). `VIZ_OLLAMA_URL` points elsewhere, and `VIZ_DRAFTS_URL` changes the viewer address that the tasks print. Without mise, use `npm run generate -- --title … --insight …` and `npm run bench -- [ids…]`.
+Neither task starts a server: the viewer is part of `mise run dev`, and the tasks print its address when it runs. Generating needs no server of its own, so `dev`, `draft` and `bench` run side by side in any order. A second `mise run dev` joins the running server and follows its log. Ollama must be running (`ollama serve`). `VIZ_OLLAMA_URL` points elsewhere, and `VIZ_DRAFTS_URL` overrides the viewer address that the tasks print. Without mise, use `npm run generate -- --title … --insight …` and `npm run bench -- [ids…]`.
 
 The generator prints the current attempt, an elapsed-time update every 10 seconds while waiting for Ollama, the files it received, and each check as it starts. Each saved attempt reports its tier, folder, and first diagnostic if a check failed.
 
@@ -32,10 +32,9 @@ Copy the fenced source blocks into `reply.md`, or download that file from Copilo
 
 ```sh
 npm run generate -- --reply reply.md
-mise run drafts
 ```
 
-The importer reads the title and insight from `viz.yml`, runs the local draft checks without Ollama, and prints the draft's viewer link. Use `--id <id>` to choose a different ID. Paste any diagnostics back into Copilot and import the complete revised reply as a new draft. Review the interaction before promoting it.
+The importer reads the title and insight from `viz.yml`, runs the local draft checks without Ollama, and prints the draft's viewer link (with `mise run dev` running). Use `--id <id>` to choose a different ID. Paste any diagnostics back into Copilot and import the complete revised reply as a new draft. Review the interaction before promoting it.
 
 ## What a run does
 

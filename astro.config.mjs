@@ -60,6 +60,9 @@ function drafts() {
           vite: { plugins: [{ name: 'drafts', configureServer(server) { server.middlewares.use(draftsMiddleware()); } }] },
         });
       },
+      'astro:server:start'({ address, logger }) {
+        logger.info(`Drafts viewer: http://localhost:${address.port}/drafts/`);
+      },
     },
   };
 }
