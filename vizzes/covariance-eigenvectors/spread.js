@@ -173,7 +173,7 @@ export function createSpread({ stage, chart, onTurn }) {
     product.setAttribute('y2', String(py(m2 + gv[1])));
     productLabel.setAttribute('x', String(px(m1 + gv[0] * 1.12) - 8));
     productLabel.setAttribute('y', String(py(m2 + gv[1] * 1.12) + 4));
-    productLabel.textContent = 'G·v';
+    productLabel.textContent = 'cov × arrow';
     product.style.display = productLabel.style.display = showProduct ? '' : 'none';
 
     chartDot.setAttribute('cx', String(cx(theta % 180)));

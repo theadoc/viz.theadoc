@@ -1,9 +1,9 @@
 title: Coefficients that will not settle
-insight: When two predictors overlap, every new sample of the same size gives very different coefficients, scattered along the valley of good fits.
+insight: When two predictors overlap, each new sample of the same size gives very different coefficients, scattered along a line of fits that are all about as good.
 tags: [statistics, regression, multiple regression, multicollinearity, sampling]
 params:
-  independence: { type: number, label: Coffee without studying, min: 0, max: 100, step: 5, default: 10, unit: "%" }
-  survey: { type: number, label: Survey, min: 1, max: 20, step: 1, default: 1 }
+  independence: { type: number, label: Cups unrelated to hours, min: 0, max: 100, step: 5, default: 10, unit: "%" }
+  survey: { type: number, label: Draw of classes, min: 1, max: 20, step: 1, default: 1 }
 presets:
   - { label: Copies, values: { independence: 0 } }
   - { label: Overlapping, values: { independence: 10 } }

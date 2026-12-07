@@ -3,10 +3,10 @@ insight: With two predictors, regression fits a plane through the points, and ea
 tags: [statistics, regression, multiple regression, least squares]
 libraries: [three]
 params:
-  b1: { type: number, label: b₁ per hour, min: -1.25, max: 2.25, step: 0.01, default: 0.7, group: Coefficients }
-  b2: { type: number, label: b₂ per cup, min: -1.25, max: 2.25, step: 0.01, default: 0, group: Coefficients }
-  independence: { type: number, label: Coffee without studying, min: 0, max: 100, step: 5, default: 50, unit: "%" }
-  sample: { type: number, label: Class, min: 1, max: 20, step: 1, default: 1 }
+  b1: { type: number, label: b₁ score per hour, min: -1.25, max: 2.25, step: 0.01, default: 0.7, group: Coefficients }
+  b2: { type: number, label: b₂ score per cup, min: -1.25, max: 2.25, step: 0.01, default: 0, group: Coefficients }
+  independence: { type: number, label: Cups unrelated to hours, min: 0, max: 100, step: 5, default: 50, unit: "%" }
+  sample: { type: number, label: Class of students, min: 1, max: 20, step: 1, default: 1 }
 presets:
   - { label: Only hours count, values: { b1: 0.7, b2: 0 } }
   - { label: Only cups count, values: { b1: 0, b2: 0.7 } }

@@ -2,10 +2,10 @@ title: A valley of good fits
 insight: When two predictors nearly copy each other, the squared error forms a long flat valley, so many pairs of coefficients fit almost equally well.
 tags: [statistics, regression, multiple regression, multicollinearity, least squares]
 params:
-  b1: { type: number, label: b₁ per hour, min: -1.25, max: 2.25, step: 0.01, default: 0.7, group: Coefficients }
-  b2: { type: number, label: b₂ per cup, min: -1.25, max: 2.25, step: 0.01, default: 0, group: Coefficients }
-  independence: { type: number, label: Coffee without studying, min: 0, max: 100, step: 5, default: 5, unit: "%" }
-  sample: { type: number, label: Class, min: 1, max: 20, step: 1, default: 1 }
+  b1: { type: number, label: b₁ score per hour, min: -1.25, max: 2.25, step: 0.01, default: 0.7, group: Coefficients }
+  b2: { type: number, label: b₂ score per cup, min: -1.25, max: 2.25, step: 0.01, default: 0, group: Coefficients }
+  independence: { type: number, label: Cups unrelated to hours, min: 0, max: 100, step: 5, default: 5, unit: "%" }
+  sample: { type: number, label: Class of students, min: 1, max: 20, step: 1, default: 1 }
 presets:
   - { label: Copies, values: { independence: 0 } }
   - { label: Overlapping, values: { independence: 10 } }

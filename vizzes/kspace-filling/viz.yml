@@ -1,5 +1,5 @@
 title: Filling k-space
-insight: Each gradient twist measures one point of k-space, and adding up the stripe patterns of all measured points rebuilds the image.
+insight: Each twist a field gradient puts across the slice measures one point of k-space, and adding up the stripe patterns of all measured points rebuilds the image.
 tags: [physics, MRI, k-space, Fourier analysis, gradient, imaging]
 params:
   kx: { type: number, label: Twist across, min: -8, max: 7, step: 1, default: 2, group: Twist }
