@@ -29,8 +29,17 @@ Sources, as of 2026-12-06: `../theadoc/doc/internal/view-generation.md` and `vie
   - one line per attempt in `drafts/runs.jsonl`.
 - **A benchmark.** `npm run bench`: each existing viz's title and insight as a brief, with the viz left out of its own examples.
 - **A viewer.** `/drafts/` in dev (doc/drafts.md) shows each draft as the site would, beside its original for a bench, with a review whose notes stay with the run, and promotion into vizzes/.
+- **A tool loop over MCP, as of 2026-12-08.** `scripts/mcp/` serves the working tree to web chats (ChatGPT, Gemini, claude.ai) through a quick tunnel:
+  - `write_draft` checks each write and returns a screenshot, so the chat model repairs from text diagnostics and from the picture;
+  - `show` runs vizzes inline (MCP Apps);
+  - tools resolve rough names and topics.
 
-Not built: the typing codemod, embeddings in retrieval, arms to compare in one run, time budgets, and everything under "Planned there" below.
+  It is single-user: the store is `drafts/`, access is a secret token in the path, and the browser is local. A deployed version would keep the tools, and swap three things:
+  - the store for per-learner storage;
+  - the token for OAuth (`../schule.theadoc/src/oauth.rs`);
+  - the local browser for a server-side one.
+
+Not built: the typing codemod, embeddings in retrieval, arms to compare in one run, time budgets, interaction actions (click, drag) in `preview`, and the rest of "Planned there" below.
 
 ## Learnings from theadoc
 

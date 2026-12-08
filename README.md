@@ -30,3 +30,11 @@ mise run bench -- mse bezier   # existing vizzes as briefs, each compared with i
 ```
 
 Watch, review and promote the drafts at `/drafts/` on the server of `mise run dev`. A model in Ollama (`qwen4-q3` by default) writes the viz. Each draft is checked as `npm run check` and `npm run smoke` check a viz and repaired from the problems found. Drafts stay in `drafts/`, which is not committed, until you promote one from the viewer. See doc/drafts.md.
+
+## Chatting about vizzes from ChatGPT, Gemini or claude.ai
+
+```sh
+mise run dev tunnel   # prints an MCP connector address and copies it
+```
+
+Add the address as a custom connector in the chat. Then ask about vizzes by rough name or topic, let the model draft new ones, and try them inline. The drafts land in `/drafts/`. See doc/drafts.md.

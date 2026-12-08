@@ -9,8 +9,11 @@ node = "26"
 _.file = ".env"
 
 [tasks.dev]
-description = "Build the vizzes and serve the site with live reload, drafts viewer at /drafts/; joins a server already running"
-run = "npm run dev"
+description = "Build the vizzes and serve the site with live reload, drafts viewer at /drafts/, and the MCP server for chats; joins a server already running"
+usage = '''
+arg "[mode]" help="tunnel: also put the MCP server behind a public HTTPS address, for ChatGPT, Gemini or claude.ai"
+'''
+run = "node scripts/dev.mjs ${usage_mode:-}"
 
 [tasks.build]
 description = "Check the content and build the static site into dist/"

@@ -76,20 +76,28 @@ export const briefText = brief => [
 ].join('\n');
 
 /**
+ * What a model needs to write a viz, as one text: the contract, the vizzes a
+ * draft may link to, the lib/ table and the examples. The system prompt of
+ * scripts/generate.mjs, and what new_draft gives a chat over MCP.
+ * @param {{ contract: string, examples: { id: string, files: Files }[], vizzes: { id: string, title: string }[], lib?: string }} input
+ *   vizzes: the ones a draft may link to; lib: the lib/ table of vizzes/INDEX.md
+ */
+export const briefContext = ({ contract, examples, vizzes, lib }) => [
+  contract.trim(),
+  '# Vizzes you may link to',
+  vizzes.map(viz => `- ${viz.id}: ${viz.title}`).join('\n'),
+  ...(lib ? [lib.trim()] : []),
+  ...examples.map(example => `# Example: vizzes/${example.id}/\n\n${fenced(example.files)}`),
+].join('\n\n');
+
+/**
  * The messages that ask for a new viz.
  * @param {{ contract: string, brief: Brief, examples: { id: string, files: Files }[], vizzes: { id: string, title: string }[], lib?: string }} input
  *   vizzes: the ones a draft may link to; lib: the lib/ table of vizzes/INDEX.md
  */
-export function buildMessages({ contract, brief, examples, vizzes, lib }) {
-  const system = [
-    contract.trim(),
-    '# Vizzes you may link to',
-    vizzes.map(viz => `- ${viz.id}: ${viz.title}`).join('\n'),
-    ...(lib ? [lib.trim()] : []),
-    ...examples.map(example => `# Example: vizzes/${example.id}/\n\n${fenced(example.files)}`),
-  ].join('\n\n');
+export function buildMessages({ brief, ...context }) {
   const user = `Write this viz. Reply with the four files as fenced blocks, as the contract says.\n\n${briefText(brief)}`;
-  return [{ role: 'system', content: system }, { role: 'user', content: user }];
+  return [{ role: 'system', content: briefContext(context) }, { role: 'user', content: user }];
 }
 
 /**

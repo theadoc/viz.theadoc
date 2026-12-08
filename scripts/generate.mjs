@@ -13,19 +13,14 @@
 // drafts come from an OpenAI-compatible API instead: VIZ_CLOUD_URL (its base, ending
 // in /v1), VIZ_CLOUD_KEY and VIZ_CLOUD_MODEL, kept in .env (see .env.example).
 // Every attempt adds one line to drafts/runs.jsonl. See doc/roadmap.md.
-import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { promisify } from 'node:util';
+import { mkdir, readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { parse as parseYaml } from 'yaml';
-import { problems as graphProblems } from '../app/graph.ts';
-import { buildErrors, buildFrame } from './build-vizzes.mjs';
-import { idPattern, loadContent, readViz, root, rootPath } from './content.mjs';
-import { buildMessages, files, mergeFiles, parseFiles, rankExamples, repairMessage, tierOf, tiers } from './draft.mjs';
+import { idPattern, loadContent, root } from './content.mjs';
+import { createChecker, drafts, filesOf, judge, recordAttempt, writeAttempt } from './draft-check.mjs';
+import { buildMessages, mergeFiles, parseFiles, rankExamples, repairMessage, tiers } from './draft.mjs';
 import { draftsViewer } from './dev-server.mjs';
-import { launch, serve } from './serve.mjs';
-import { vizChecker } from './viz-check.mjs';
 
 /** @typedef {import('./draft.mjs').Files} Files */
 /** @typedef {import('./draft.mjs').Brief} Brief */
@@ -61,9 +56,6 @@ const viewer = draftsViewer();
 const viewerHint = viewer ?? 'the drafts viewer (start it with: mise run dev)';
 // Ollama reloads a model whenever num_ctx changes, so it stays at this floor unless a prompt needs more.
 const numCtx = 16384, numPredict = 6144;
-const drafts = new URL('drafts/', root);
-const tsc = new URL('node_modules/typescript/bin/tsc', root);
-const run = promisify(execFile);
 
 const contract = await readFile(new URL('doc/contract.md', root), 'utf8');
 const index = await readFile(new URL('vizzes/INDEX.md', root), 'utf8');
@@ -72,17 +64,6 @@ const content = await loadContent();
 if (content.problems.length) throw new Error(`Fix the content first (npm run check):\n- ${content.problems.join('\n- ')}`);
 const vizzes = /** @type {VizNode[]} */ (content.nodes.filter(node => node.kind === 'viz'));
 const runId = `${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}-${randomBytes(2).toString('hex')}`;
-
-/** @param {string} id @returns {Promise<Files>} */
-async function filesOf(id) {
-  /** @type {Files} */
-  const found = {};
-  for (const name of files) {
-    const text = await readFile(new URL(`vizzes/${id}/${name}`, root), 'utf8').catch(() => undefined);
-    if (text !== undefined) found[name] = text;
-  }
-  return found;
-}
 
 /**
  * @param {Array<{ role: string, content: string }>} messages
@@ -189,76 +170,20 @@ async function chatCloud(messages) {
   };
 }
 
-/** Type errors in a draft, from tsc with a config next to it. @param {URL} folder */
-async function typeErrors(folder) {
-  await writeFile(new URL('tsconfig.json', folder), JSON.stringify({
-    extends: '../../tsconfig.json', include: ['viz.js'], compilerOptions: { types: [] },
-  }));
-  const shown = folder.pathname.slice(new URL(root).pathname.length);
-  try {
-    await run(process.execPath, [tsc.pathname, '--noEmit', '-p', `${shown}tsconfig.json`], { cwd: rootPath });
-    return [];
-  } catch (error) {
-    const output = /** @type {{ stdout?: string }} */ (error).stdout ?? String(error);
-    return output.split('\n').filter(line => line.includes('error TS')).map(line => line.replaceAll(shown, '').trim());
-  }
-}
-
-/**
- * Checks one draft: viz.yml and its links, the build, the browser checks, tsc.
- * @param {URL} folder
- * @param {Brief} brief
- * @param {Files} draft
- * @param {(viz: VizNode, src: string) => Promise<{ problems: string[], started: boolean }>} check
- * @param {VizNode[]} others the vizzes a draft may link to
- * @param {(message: string) => void} progress
- */
-async function judge(folder, brief, draft, check, others, progress) {
-  /** @type {string[]} */
-  const problems = [];
-  progress('Checking viz.yml and links');
-  for (const name of ['viz.yml', 'viz.js']) if (!draft[/** @type {'viz.yml'} */ (name)]) problems.push(`${name} is missing.`);
-  const read = draft['viz.yml'] && draft['viz.js'] ? await readViz(folder, brief.id, problems) : undefined;
-  const local = (/** @type {string} */ problem) => problem.replace(folder.pathname.slice(new URL(root).pathname.length), '');
-  if (!read) return { tier: tierOf({ built: false, started: false, problems: 1, typeErrors: 0 }), problems: problems.map(local), typeErrors: [] };
-  const questions = content.nodes.filter(node => node.kind === 'question');
-  problems.push(...graphProblems([...others, ...questions, read.node]).filter(problem => problem.startsWith(`${brief.id}:`)));
-  let built = false;
-  progress('Building the frame');
-  try {
-    await writeFile(new URL('frame.html', folder), await buildFrame({ folder, viz: read.node, libraries: read.libraries }));
-    built = true;
-  } catch (error) {
-    problems.push(`build: ${buildErrors(error)}`);
-  }
-  let started = false;
-  if (built) {
-    progress('Running browser checks');
-    const result = await check(read.node, `${folder.pathname.slice(drafts.pathname.length)}frame.html`);
-    problems.push(...result.problems);
-    started = result.started;
-  }
-  if (built) progress('Checking TypeScript');
-  const types = built ? await typeErrors(folder) : [];
-  return {
-    tier: tierOf({ built, started, problems: problems.length, typeErrors: types.length }),
-    problems: problems.map(local), typeErrors: types,
-  };
-}
-
 /**
  * Generates one viz, repairing it up to --repairs times. Returns the best attempt.
  * @param {Brief} brief
- * @param {Awaited<ReturnType<typeof vizChecker>>['check']} check
+ * @param {ReturnType<typeof createChecker>['check']} check
  * @param {{ bench?: boolean }} [mode]
  */
 async function generate(brief, check, { bench = false } = {}) {
   const others = vizzes.filter(viz => viz.id !== brief.id);
+  const nodes = [...others, ...content.nodes.filter(node => node.kind === 'question')];
   const candidates = others.map(viz => ({ id: viz.id, text: [viz.title, viz.insight, ...viz.tags].join('\n') }));
   const exampleIds = importedReply === undefined
     ? rankExamples(`${brief.title}\n${brief.insight}\n${brief.notes ?? ''}`, candidates, { count: Number(options.examples) })
     : [];
-  const examples = await Promise.all(exampleIds.map(async id => ({ id, files: await filesOf(id) })));
+  const examples = await Promise.all(exampleIds.map(async id => ({ id, files: await filesOf(new URL(`vizzes/${id}/`, root)) })));
   const messages = buildMessages({ contract, brief, examples, vizzes: others, lib });
   /** @type {Files} */
   let draft = {};
@@ -269,7 +194,6 @@ async function generate(brief, check, { bench = false } = {}) {
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const progress = (/** @type {string} */ message) => console.log(`  ${brief.id} attempt ${attempt}/${attempts} | ${message}`);
     const folder = new URL(`${runId}_${brief.id}_${attempt}/`, drafts);
-    await mkdir(folder, { recursive: true });
     const callStart = Date.now();
     if (importedReply === undefined) {
       const request = attempt === 1 ? 'Requesting the first draft' : 'Requesting a repair';
@@ -295,19 +219,16 @@ async function generate(brief, check, { bench = false } = {}) {
     const { reply, stats } = answer;
     const seconds = Math.round((Date.now() - callStart) / 1000);
     if (importedReply === undefined) progress(`${service} replied in ${seconds} s (${stats.outputTokens} tokens at ${stats.tokensPerSecond} tok/s)`);
-    await writeFile(new URL('reply.md', folder), reply);
     const parsed = importedFiles ?? parseFiles(reply);
     progress(`Reply files: ${Object.keys(parsed).join(', ') || 'none found'}`);
     draft = attempt === 1 ? parsed : mergeFiles(draft, parsed);
-    for (const [name, text] of Object.entries(draft)) await writeFile(new URL(name, folder), text);
-    const result = await judge(folder, brief, draft, check, others, progress);
+    await writeAttempt(folder, draft, reply);
+    const result = await judge({ folder, id: brief.id, draft, nodes, check, progress });
     const shown = `drafts/${folder.pathname.slice(drafts.pathname.length)}`;
-    await writeFile(new URL('result.json', folder), JSON.stringify({ ...result, stats, seconds }, null, 2));
-    await appendFile(new URL('runs.jsonl', drafts), JSON.stringify({
-      runId, at: new Date().toISOString(), model, bench, id: brief.id, attempt, folder: folder.pathname.slice(drafts.pathname.length, -1),
-      title: brief.title, insight: brief.insight, notes: brief.notes, examples: exampleIds,
-      tier: result.tier, problems: result.problems, typeErrors: result.typeErrors.slice(0, 12), seconds, ...stats,
-    }) + '\n');
+    await recordAttempt(folder, result, {
+      runId, model, bench, id: brief.id, attempt,
+      title: brief.title, insight: brief.insight, notes: brief.notes, examples: exampleIds, seconds, ...stats,
+    });
     progress(`Saved ${result.tier} draft to ${shown} (${result.problems.length} check problems, ${result.typeErrors.length} type errors)`);
     const firstProblem = result.problems[0] ?? result.typeErrors[0];
     if (firstProblem) progress(firstProblem.slice(0, 160));
@@ -349,16 +270,13 @@ if (options.bench) {
 await mkdir(drafts, { recursive: true });
 console.log(`${model}, run ${runId}. Starting the browser for draft checks.`);
 console.log(viewer ? `Watch the drafts come in at ${viewer}` : 'Run `mise run dev` in another terminal to watch the drafts come in.');
-const { origin, close } = await serve(drafts);
-const browser = await launch();
+const checker = createChecker({ idle: Infinity });
 /** @type {Array<{ id: string, tier: Tier, folder: string, attempt: number, seconds: number }>} */
 const results = [];
 try {
-  const { check } = await vizChecker(browser, origin);
-  for (const brief of briefs) results.push({ id: brief.id, ...await generate(brief, check, { bench: options.bench }) });
+  for (const brief of briefs) results.push({ id: brief.id, ...await generate(brief, checker.check, { bench: options.bench }) });
 } finally {
-  await browser.close();
-  close();
+  await checker.close();
 }
 
 if (options.bench) {

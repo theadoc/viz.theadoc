@@ -5,9 +5,10 @@
 //   GET  /__drafts/frames/<folder>/frame.html an attempt's built frame
 //   POST /__drafts/api/review {key, folder, verdict, note}  appends to drafts/reviews.jsonl
 //   POST /__drafts/api/archive {key}         hides a draft via drafts/archives.jsonl
-//   POST /__drafts/api/promote {folder}      copies an attempt's viz.* into vizzes/<id>/, then writes the catalog
+//   POST /__drafts/api/promote {folder, replace?}  copies an attempt's viz.* into vizzes/<id>/, then writes the catalog;
+//                                            replace: a revision (a draft with a base) replaces the viz it revises
 import { existsSync } from 'node:fs';
-import { appendFile, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { parse } from 'yaml';
 import { catalog } from './catalog.mjs';
 import { idPattern, loadContent, readViz, root } from './content.mjs';
@@ -17,18 +18,18 @@ const drafts = new URL('drafts/', root);
 const folderPattern = /^([\w-]+?)_([a-z0-9-]+)_(\d+)$/;
 const verdicts = ['yes', 'partly', 'no'];
 
-/** @typedef {{ runId: string, id: string, attempt: number, folder?: string, at: string, model: string, bench?: boolean,
+/** @typedef {{ runId: string, id: string, attempt: number, folder?: string, at: string, model: string, bench?: boolean, base?: string,
  *   title?: string, insight?: string, notes?: string, examples?: string[], tier: string, problems: string[], typeErrors: string[],
  *   seconds: number, promptTokens?: number, outputTokens?: number, tokensPerSecond?: number }} Attempt */
 
 /** @param {string} name @returns {Promise<any[]>} */
-async function lines(name) {
+export async function lines(name) {
   const text = await readFile(new URL(name, drafts), 'utf8').catch(() => '');
   return text.split('\n').filter(Boolean).flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } });
 }
 
 /** Active attempts grouped by draft, oldest attempt first. */
-async function activeDrafts() {
+export async function activeDrafts() {
   const archived = new Set((await lines('archives.jsonl')).map(entry => entry.key));
   /** @type {Map<string, Attempt[]>} */
   const byKey = new Map();
@@ -59,7 +60,7 @@ async function reviews() {
 
 const tiers = ['broken', 'starts', 'passes', 'typed'];
 /** The attempt with the best tier; the latest of equals, since a repair usually comes closer. @param {Attempt[]} attempts */
-const best = attempts => attempts.reduce((a, b) => tiers.indexOf(b.tier) >= tiers.indexOf(a.tier) ? b : a);
+export const best = attempts => attempts.reduce((a, b) => tiers.indexOf(b.tier) >= tiers.indexOf(a.tier) ? b : a);
 
 async function list() {
   const reviewed = await reviews();
@@ -106,7 +107,7 @@ async function draft(key) {
     previous = texts;
   }
   return {
-    key, runId: first.runId, id: first.id, at: first.at, model: first.model, bench: !!first.bench,
+    key, runId: first.runId, id: first.id, at: first.at, model: first.model, bench: !!first.bench, base: first.base ?? null,
     title: first.title ?? first.id, insight: first.insight ?? '', notes: first.notes ?? '', examples: first.examples ?? [],
     attempts: detailed, best: best(attempts).folder,
     original: nodes.find(node => node.kind === 'viz' && node.id === first.id) ?? null,
@@ -114,16 +115,24 @@ async function draft(key) {
   };
 }
 
-/** @param {string} folderName */
-async function promote(folderName) {
+/**
+ * @param {string} folderName
+ * @param {boolean} replace replace the viz a revision revises; refused for other drafts
+ */
+async function promote(folderName, replace = false) {
   const match = folderPattern.exec(folderName);
   if (!match) throw Object.assign(new Error('Not a draft folder.'), { status: 400 });
   const id = match[2];
   if (!idPattern.test(id)) throw Object.assign(new Error(`"${id}" is not an id.`), { status: 400 });
   const target = new URL(`vizzes/${id}/`, root);
-  if (existsSync(target)) throw Object.assign(new Error(`vizzes/${id}/ exists already.`), { status: 409 });
+  if (existsSync(target)) {
+    const revision = (await activeDrafts()).get(`${match[1]}_${id}`)?.[0]?.base === id;
+    if (!replace || !revision) throw Object.assign(new Error(`vizzes/${id}/ exists already.`), { status: 409 });
+    // Only the viz files: anything else in the folder, such as a module of its own, stays.
+    for (const name of files) await rm(new URL(name, target), { force: true });
+  }
   const folder = new URL(`${folderName}/`, drafts);
-  await mkdir(target);
+  await mkdir(target, { recursive: true });
   for (const name of files) {
     if (existsSync(new URL(name, folder))) await copyFile(new URL(name, folder), new URL(name, target));
   }
@@ -180,7 +189,8 @@ export function draftsMiddleware() {
         await appendFile(new URL('archives.jsonl', drafts), JSON.stringify({ key, at: new Date().toISOString() }) + '\n');
         json(200, { key });
       } else if (url.pathname === '/__drafts/api/promote' && request.method === 'POST') {
-        json(200, await promote(String((await body(request)).folder ?? '')));
+        const { folder, replace } = await body(request);
+        json(200, await promote(String(folder ?? ''), replace === true));
       } else {
         json(404, { error: 'Not found.' });
       }

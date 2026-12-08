@@ -9,6 +9,7 @@
     "check": "node scripts/check.mjs && tsc --noEmit && astro check",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
+    "smoke:mcp": "node scripts/mcp/smoke.mjs",
     "previews": "node scripts/previews.mjs",
     "catalog": "node scripts/catalog.mjs",
     "new": "node scripts/new-viz.mjs",

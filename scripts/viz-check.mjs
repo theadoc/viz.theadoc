@@ -47,7 +47,7 @@ export async function vizChecker(browser, origin) {
   /**
    * @param {VizNode} viz
    * @param {string} src the frame's path on the server, such as `frames/mse.html`
-   * @returns {Promise<{ problems: string[], started: boolean }>}
+   * @returns {Promise<{ problems: string[], started: boolean, picture: Buffer }>}
    */
   async function check(viz, src) {
     errors = [];
@@ -100,8 +100,44 @@ export async function vizChecker(browser, origin) {
     const failed = messages.find((/** @type {any} */ m) => m.type === 'viz:failed');
     if (failed) problems.push(`failed: ${failed.message}`);
     if (errors.length) problems.push(`console errors: ${[...new Set(errors)].join(' | ')}`);
-    return { problems, started: started && !failed && !errors.length };
+    return { problems, started: started && !failed && !errors.length, picture: still };
   }
 
-  return { page, check };
+  /**
+   * A picture of a viz at `values`, with the errors it reported on the way.
+   * @param {VizNode} viz
+   * @param {string} src the frame's path on the server
+   * @param {Record<string, Value>} values
+   * @param {{ width?: number, height?: number }} [size] the frame's size, 420 × 270 by default
+   * @returns {Promise<{ picture: Buffer, problems: string[] }>}
+   */
+  async function shoot(viz, src, values, { width = 420, height = 270 } = {}) {
+    errors = [];
+    /** @type {string[]} */
+    const problems = [];
+    await page.setViewportSize({ width: Math.max(900, width + 20), height: Math.max(700, height + 20) });
+    await page.goto(`${origin}/harness.html`);
+    await page.evaluate(({ src, width, height }) => {
+      const frame = /** @type {HTMLIFrameElement} */ (document.getElementById('frame'));
+      frame.style.width = `${width}px`;
+      frame.style.height = `${height}px`;
+      frame.src = src;
+    }, { src, width, height });
+    try {
+      await page.waitForFunction(() => /** @type {any} */ (window).messages.some((/** @type {any} */ m) => m.type === 'viz:ready'), null, { timeout: 5000 });
+    } catch {
+      problems.push('never sent viz:ready');
+    }
+    await send({ ...defaults(viz), ...values });
+    await page.waitForTimeout(400);
+    const picture = await page.locator('#frame').screenshot();
+    const messages = await page.evaluate(() => /** @type {any} */ (window).messages);
+    const failed = messages.find((/** @type {any} */ m) => m.type === 'viz:failed');
+    if (failed) problems.push(`failed: ${failed.message}`);
+    if (errors.length) problems.push(`console errors: ${[...new Set(errors)].join(' | ')}`);
+    await page.setViewportSize({ width: 900, height: 700 });
+    return { picture, problems };
+  }
+
+  return { page, check, shoot };
 }

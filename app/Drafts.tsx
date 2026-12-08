@@ -20,6 +20,8 @@ type Attempt = {
 };
 type Detail = Omit<Summary, 'attempts' | 'tier' | 'built' | 'seconds'> & {
   notes: string; examples: string[]; attempts: Attempt[]; original: VizNode | null;
+  /** The viz this draft revises, which promoting may replace. */
+  base: string | null;
 };
 
 const tiers: Tier[] = ['broken', 'starts', 'passes', 'typed'];
@@ -271,10 +273,14 @@ function ReviewForm({ draft, folder, onSaved }: { draft: Detail; folder: string;
 
 function Promote({ draft, attempt }: { draft: Detail; attempt: Attempt }) {
   const [state, setState] = useState<string>();
-  const blocked = draft.original ? `vizzes/${draft.id}/ exists already.` : !attempt.viz ? 'This attempt has no valid viz.yml.' : undefined;
+  const revision = !!draft.original && draft.base === draft.id;
+  const blocked = draft.original && !revision ? `vizzes/${draft.id}/ exists already.` : !attempt.viz ? 'This attempt has no valid viz.yml.' : undefined;
   const promote = () => {
-    if (!confirm(`Copy attempt ${attempt.attempt}'s viz.* into vizzes/${draft.id}/ and write the catalog?`)) return;
-    api<{ path: string; warning?: string }>('promote', { method: 'POST', body: { folder: attempt.folder } })
+    const question = revision
+      ? `Replace the viz.* files in vizzes/${draft.id}/ with attempt ${attempt.attempt}'s and write the catalog?`
+      : `Copy attempt ${attempt.attempt}'s viz.* into vizzes/${draft.id}/ and write the catalog?`;
+    if (!confirm(question)) return;
+    api<{ path: string; warning?: string }>('promote', { method: 'POST', body: { folder: attempt.folder, replace: revision } })
       .then(result => setState(result.warning ?? `Copied to ${result.path}. Review it there, link it, and commit.`), e => setState(e.message));
   };
   return (
@@ -284,9 +290,9 @@ function Promote({ draft, attempt }: { draft: Detail; attempt: Attempt }) {
         <p className="m-0 text-xs text-error">This attempt fails checks; fix it in vizzes/ after promoting.</p>}
       <button type="button" onClick={promote} disabled={!!blocked || !!state}
         className="justify-self-start rounded border border-accent px-3 py-1 text-accent disabled:opacity-40">
-        Copy attempt {attempt.attempt} to vizzes/{draft.id}/
+        {revision ? `Replace vizzes/${draft.id}/ with attempt ${attempt.attempt}` : `Copy attempt ${attempt.attempt} to vizzes/${draft.id}/`}
       </button>
-      <p className="m-0 text-xs text-muted">{state ?? blocked}</p>
+      <p className="m-0 text-xs text-muted">{state ?? blocked ?? (revision ? `A revision of vizzes/${draft.id}/: its other files stay.` : '')}</p>
     </section>
   );
 }

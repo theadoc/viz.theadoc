@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vizzes</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1f2430; background: #fbfaf7; font-size: 14px; }
+  body { margin: 0; padding: .75rem; }
+  h1 { margin: 0 0 .5rem; font-size: 1rem; }
+  h1 a, .card a { color: inherit; }
+  #status { margin: .25rem 0; color: #5d6170; }
+  #status.error { color: #a12020; }
+  #grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  #grid.single { grid-template-columns: 1fr; }
+  .card { display: grid; gap: .4rem; padding: .6rem; border: 1px solid #dddbd3; border-radius: .4rem; background: #fff; }
+  .card header { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+  .card h2 { margin: 0; font-size: .95rem; }
+  .card .tier { font-size: .75rem; padding: 0 .35rem; border-radius: .25rem; background: #e6eef8; color: #24508a; }
+  .card .open { margin-left: auto; font-size: .8rem; color: #5d6170; }
+  .card p { margin: 0; color: #5d6170; font-size: .85rem; }
+  iframe { width: 100%; height: 270px; border: 0; border-radius: .3rem; background: #fff; }
+  #grid.single iframe { height: 420px; }
+  form { display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .5rem; align-items: center; font-size: .85rem; }
+  form label { color: #3a3f4c; }
+  form output { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }
+  form .wide { grid-column: 2 / 4; }
+  .presets { display: flex; flex-wrap: wrap; gap: .3rem; }
+  button { font: inherit; font-size: .8rem; padding: .1rem .5rem; border: 1px solid #c9c7bf; border-radius: .3rem; background: #fff; cursor: pointer; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1 id="heading" hidden></h1>
+<p id="status" role="status">Loading …</p>
+<div id="grid"></div>
+<script>
+"use strict";
+// MCP Apps view (ui://viz/show): JSON-RPC with the chat over postMessage, and the
+// frame protocol of doc/frame.md towards each nested viz frame.
+const grid = document.getElementById("grid");
+const status = document.getElementById("status");
+const heading = document.getElementById("heading");
+const pending = new Map();
+let nextId = 1;
+/** One entry per shown viz: its data, values, frame and controls. */
+let cards = [];
+let contextTimer = 0;
+
+const post = message => parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
+function request(method, params) {
+  const id = nextId++;
+  post({ id, method, params });
+  return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+}
+const notify = (method, params) => post({ method, params });
+
+function resized() {
+  notify("ui/notifications/size-changed", {
+    width: document.documentElement.scrollWidth,
+    height: Math.ceil(document.documentElement.getBoundingClientRect().height),
+  });
+}
+
+function show(text, failed = false) {
+  status.hidden = !text;
+  status.className = failed ? "error" : "";
+  status.textContent = text;
+  resized();
+}
+
+const query = (params, values) => {
+  const out = new URLSearchParams();
+  for (const [key, param] of Object.entries(params)) if (values[key] !== param.default) out.set(key, String(values[key]));
+  return out.toString();
+};
+
+/** Tells the model what the user now sees, once the controls rest. */
+function reportValues() {
+  clearTimeout(contextTimer);
+  contextTimer = setTimeout(() => {
+    const lines = cards.map(card => `${card.item.draft ? `draft ${card.item.draft}` : card.item.id} (${card.item.title}): ${
+      Object.entries(card.values).map(([key, value]) => `${key}=${value}`).join(", ") || "no parameters"}`);
+    request("ui/update-model-context", { content: [{ type: "text", text: `The user now sees in the chat:\n${lines.join("\n")}` }] }).catch(() => {});
+  }, 700);
+}
+
+function element(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  node.append(...children);
+  return node;
+}
+
+function control(card, key, param) {
+  const id = `${card.index}-${key}`;
+  const label = element("label", { htmlFor: id, textContent: param.label });
+  if (param.type === "number") {
+    const input = element("input", { id, type: "range", min: param.min, max: param.max, step: param.step });
+    const output = element("output", { htmlFor: id });
+    const sync = value => { input.value = String(value); output.textContent = `${value}${param.unit ? ` ${param.unit}` : ""}`; };
+    input.addEventListener("input", () => change(card, { [key]: Number(input.value) }));
+    return { nodes: [label, input, output], sync };
+  }
+  if (param.type === "choice") {
+    const select = element("select", { id, className: "wide" },
+      ...param.options.map(option => element("option", { value: option.value, textContent: option.label })));
+    select.addEventListener("change", () => change(card, { [key]: select.value }));
+    return { nodes: [label, select], sync: value => { select.value = String(value); } };
+  }
+  const box = element("input", { id, type: "checkbox" });
+  box.addEventListener("change", () => change(card, { [key]: box.checked }));
+  const wrap = element("span", { className: "wide" }, box);
+  return { nodes: [label, wrap], sync: value => { box.checked = !!value; } };
+}
+
+function change(card, patch, fromFrame = false) {
+  card.values = { ...card.values, ...patch };
+  for (const [key, sync] of Object.entries(card.syncs)) sync(card.values[key]);
+  if (!fromFrame) card.frame.contentWindow?.postMessage({ type: "viz:state", values: card.values }, "*");
+  reportValues();
+}
+
+function render(data) {
+  if (!data || !Array.isArray(data.items)) return;
+  grid.replaceChildren();
+  heading.hidden = !data.question;
+  if (data.question) heading.replaceChildren(element("a", { href: data.question.page, target: "_blank", textContent: data.question.title }));
+  grid.className = data.items.length === 1 ? "single" : "";
+  cards = data.items.map((item, index) => {
+    const card = { item, index, values: { ...item.values }, syncs: {}, ready: false };
+    const frame = element("iframe", { title: item.title });
+    frame.setAttribute("sandbox", "allow-scripts");
+    const q = query(item.params, card.values);
+    frame.src = `${item.frame}${q ? `#${q}` : ""}`;
+    card.frame = frame;
+    const form = element("form");
+    form.addEventListener("submit", event => event.preventDefault());
+    for (const [key, param] of Object.entries(item.params)) {
+      const { nodes, sync } = control(card, key, param);
+      form.append(...nodes);
+      card.syncs[key] = sync;
+      sync(card.values[key]);
+    }
+    const presets = element("div", { className: "presets" }, ...item.presets.map(preset => {
+      const button = element("button", { type: "button", textContent: preset.label });
+      button.addEventListener("click", () => change(card, { ...Object.fromEntries(Object.entries(item.params).map(([k, p]) => [k, p.default])), ...preset.values }));
+      return button;
+    }));
+    const header = element("header", {},
+      element("h2", { textContent: item.title }),
+      ...(item.draft ? [element("span", { className: "tier", textContent: `draft · ${item.tier}` })] : []),
+      element("a", { className: "open", href: item.page, target: "_blank", textContent: item.draft ? "review ↗" : "open ↗" }));
+    grid.append(element("section", { className: "card" }, header, element("p", { textContent: item.insight }), frame,
+      ...(Object.keys(item.params).length ? [form] : []), ...(item.presets.length ? [presets] : [])));
+    return card;
+  });
+  show("");
+}
+
+addEventListener("message", event => {
+  const data = event.data;
+  if (!data || typeof data !== "object") return;
+  const card = cards.find(candidate => candidate.frame.contentWindow === event.source);
+  if (card) {
+    if (data.type === "viz:ready") card.frame.contentWindow.postMessage({ type: "viz:state", values: card.values }, "*");
+    else if (data.type === "viz:set" && data.values && typeof data.values === "object") change(card, data.values, true);
+    else if (data.type === "viz:failed") show(`${card.item.title} failed: ${String(data.message ?? "")}`, true);
+    return;
+  }
+  if (event.source !== parent || data.jsonrpc !== "2.0") return;
+  if (data.method === undefined && pending.has(data.id)) {
+    const { resolve, reject } = pending.get(data.id);
+    pending.delete(data.id);
+    data.error ? reject(data.error) : resolve(data.result);
+  } else if (data.method === "ui/notifications/tool-result") {
+    render(data.params?.structuredContent);
+  } else if (data.id !== undefined && data.method) {
+    if (data.method === "ui/resource-teardown") post({ id: data.id, result: {} });
+    else post({ id: data.id, error: { code: -32601, message: "Method not found" } });
+  }
+});
+
+// ChatGPT's own app API, where it is offered instead of or beside MCP Apps.
+if (window.openai?.toolOutput) render(window.openai.toolOutput);
+addEventListener("openai:set_globals", () => render(window.openai?.toolOutput));
+
+new ResizeObserver(resized).observe(document.body);
+request("ui/initialize", {
+  protocolVersion: "2026-01-26",
+  appInfo: { name: "viz.theadoc", version: "1" },
+  appCapabilities: {},
+}).then(() => notify("ui/notifications/initialized", {}), () => show("This chat cannot show the vizzes here; open their pages instead.", true));
+</script>
+</body>
+</html>
