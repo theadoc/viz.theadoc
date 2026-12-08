@@ -51,9 +51,11 @@ const fail = message => Object.assign(new Error(message), { expected: true });
 /** The dev server's address, where the user opens pages. */
 const site = () => runningServer()?.url ?? 'http://localhost:4321';
 
-const vizRef = { type: 'object', additionalProperties: false, required: ['viz'], properties: {
+// Schemas keep to what Gemini's function calling accepts: no additionalProperties,
+// and no object without declared properties. So values travel as a query string.
+const vizRef = { type: 'object', required: ['viz'], properties: {
   viz: { type: 'string', description: 'An id, a rough name ("the MSE one"), a page address (values in it count) or a draft key.' },
-  values: { type: 'object', description: 'Parameter values, such as {"a": 4}. Missing ones keep their address value or default.' },
+  values: { type: 'string', description: 'Parameter values as in a page address, such as "a=4&kind=dia". Missing ones keep their address value or default.' },
 } };
 const vizList = { type: 'array', minItems: 1, maxItems, items: vizRef };
 
@@ -61,30 +63,30 @@ const vizList = { type: 'array', minItems: 1, maxItems, items: vizRef };
 export const tools = [
   {
     name: 'catalog', description: 'Every viz and question in one line each (id | title | insight | tags | → links), and the active drafts. Cheap: use it to resolve names and topics yourself.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false },
+    inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: ['all', 'vizzes', 'questions', 'drafts'], description: 'What to list; all by default.' } } }, annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'find', description: 'Vizzes and questions on a topic or by a rough name, best first. A question comes with leadsTo, the vizzes and follow-up questions it points to in reading order; a viz with askedBy, the questions that lead to it.',
-    inputSchema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'A name or topic, such as "fMRI" or "regression error".' } } },
+    inputSchema: { type: 'object', required: ['query'], properties: { query: { type: 'string', description: 'A name or topic, such as "fMRI" or "regression error".' } } },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'get_viz', description: `Read up to ${maxItems} vizzes or drafts: their files, declared parameters, the values in use, links with titles, the page address, and a picture at those values. Use source: false to compare several by their pictures only.`,
-    inputSchema: { type: 'object', additionalProperties: false, required: ['vizzes'], properties: {
+    inputSchema: { type: 'object', required: ['vizzes'], properties: {
       vizzes: vizList, source: { type: 'boolean', description: 'Include the files; true by default.' },
     } },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'preview', description: `Pictures of up to ${maxItems} vizzes or drafts at given values, with any errors they report. size large is about a laptop screen.`,
-    inputSchema: { type: 'object', additionalProperties: false, required: ['vizzes'], properties: {
+    inputSchema: { type: 'object', required: ['vizzes'], properties: {
       vizzes: vizList, size: { type: 'string', enum: ['small', 'large'], description: 'small: 420 × 270, as in the graph (default); large: 960 × 600.' },
     } },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'show', description: `Show the user up to ${maxItems} vizzes or drafts in the chat, each with its controls, or all vizzes of a question. Where the chat shows no apps, the result lists the pages to open.`,
-    inputSchema: { type: 'object', additionalProperties: false, properties: {
+    inputSchema: { type: 'object', properties: {
       vizzes: vizList, question: { type: 'string', description: 'A question by id or rough name: shows the vizzes it leads to.' },
     } },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -92,7 +94,7 @@ export const tools = [
   },
   {
     name: 'new_draft', description: 'Start a new viz draft. Returns its key, the contract every viz follows, the vizzes it may link to, the lib/ modules, and example vizzes to imitate. Then call write_draft.',
-    inputSchema: { type: 'object', additionalProperties: false, required: ['title', 'insight'], properties: {
+    inputSchema: { type: 'object', required: ['title', 'insight'], properties: {
       title: { type: 'string', description: 'At most 60 characters.' },
       insight: { type: 'string', description: 'The one sentence the viz shows, ending in a full stop.' },
       notes: { type: 'string', description: 'What to draw, from the conversation.' },
@@ -105,9 +107,9 @@ export const tools = [
   },
   {
     name: 'write_draft', description: 'Write files of a draft and check it as the site checks a viz: viz.yml and links, build, browser checks (starts, still until touched, at most 40 words, every parameter changes the picture), TypeScript. Files you leave out keep their last content. Returns the tier (broken < starts < passes < typed), the problems and a picture.',
-    inputSchema: { type: 'object', additionalProperties: false, required: ['draft', 'files'], properties: {
+    inputSchema: { type: 'object', required: ['draft', 'files'], properties: {
       draft: { type: 'string', description: 'The key new_draft returned.' },
-      files: { type: 'object', additionalProperties: false, description: 'Complete file contents by name.', properties: Object.fromEntries(files.map(name => [name, { type: 'string' }])) },
+      files: { type: 'object', description: 'Complete file contents by name.', properties: Object.fromEntries(files.map(name => [name, { type: 'string' }])) },
     } },
     annotations: { readOnlyHint: false, openWorldHint: false },
   },
@@ -159,7 +161,7 @@ async function buildLive(viz, libraries) {
 /**
  * Resolves references to vizzes or drafts that can be shown.
  * @param {Awaited<ReturnType<typeof state>>} known
- * @param {{ viz: string, values?: Record<string, unknown> }[]} refs
+ * @param {{ viz: string, values?: unknown }[]} refs
  * @returns {Promise<Shown[]>}
  */
 async function shownOf(known, refs) {
@@ -182,7 +184,7 @@ async function shownOf(known, refs) {
       const folder = new URL(`${chosen.folder}/`, drafts);
       const read = await readViz(folder, chosen.id, []);
       if (!read || !existsSync(new URL('frame.html', folder))) throw fail(`Draft ${found.draft} attempt ${chosen.attempt} has no frame; write_draft again.`);
-      const values = apply(read.node.params, defaults(read.node.params), ref.values ?? {});
+      const values = apply(read.node.params, defaults(read.node.params), valuesOf(ref.values));
       out.push({ kind: 'draft', id: chosen.id, key: found.draft, node: read.node, folder, frame: `${chosen.folder}/frame.html`,
         values, tier: chosen.tier, attempt: chosen.attempt, latest: attempts.at(-1)?.attempt, page: `${site()}/drafts/#${found.draft}` });
       continue;
@@ -190,13 +192,21 @@ async function shownOf(known, refs) {
     if (!found.node || found.node.kind !== 'viz') throw fail(`No viz fits "${name}". Call find or catalog to see what exists.`);
     const viz = found.node;
     await buildLive(viz, known.content.libraries[viz.id] ?? []);
-    const values = apply(viz.params, found.values ?? defaults(viz.params), ref.values ?? {});
+    const values = apply(viz.params, found.values ?? defaults(viz.params), valuesOf(ref.values));
     const query = toQuery(viz.params, values);
     out.push({ kind: 'viz', id: viz.id, node: viz, folder: new URL(`vizzes/${viz.id}/`, root), frame: `.live/${viz.id}.html`,
       values, page: `${site()}/v/${viz.id}/${query ? `?${query}` : ''}` });
   }
   return out;
 }
+
+/**
+ * Values as a chat sends them: a query string ("a=4&b=2"), or an object from a
+ * client that allows one.
+ * @param {unknown} values @returns {Record<string, unknown>}
+ */
+const valuesOf = values => typeof values === 'string' ? Object.fromEntries(new URLSearchParams(values.replace(/^[?#]/, '')))
+  : values && typeof values === 'object' ? /** @type {Record<string, unknown>} */ (values) : {};
 
 /** The nodes around a viz, with titles. @param {Awaited<ReturnType<typeof state>>} known @param {string} id */
 function neighbours(known, id) {
@@ -247,11 +257,17 @@ async function run(name, args, context) {
   const known = await state();
   switch (name) {
     case 'catalog': {
+      const kind = String(args.kind ?? 'all');
       const draftLines = [...known.active].map(([key, attempts]) => {
         const chosen = best(attempts);
         return `draft ${key} | ${attempts[0].title ?? chosen.id} | best tier ${chosen.tier} | ${attempts.length} attempts | ${attempts[0].model}`;
       });
-      return { content: [text(`${catalogLines(known.content.nodes)}${draftLines.length ? `\n\nActive drafts:\n${draftLines.join('\n')}` : ''}`)] };
+      const nodes = known.content.nodes.filter(node => kind === 'all' || (kind === 'vizzes' && node.kind === 'viz') || (kind === 'questions' && node.kind === 'question'));
+      const parts = [
+        ...(kind === 'drafts' ? [] : [catalogLines(nodes)]),
+        ...((kind === 'all' || kind === 'drafts') ? [draftLines.length ? `Active drafts:\n${draftLines.join('\n')}` : 'No active drafts.'] : []),
+      ];
+      return { content: [text(parts.join('\n\n'))] };
     }
     case 'find': {
       const query = String(args.query ?? '').trim();
@@ -283,7 +299,7 @@ async function run(name, args, context) {
       return { content };
     }
     case 'show': {
-      /** @type {{ viz: string, values?: Record<string, unknown> }[]} */
+      /** @type {{ viz: string, values?: unknown }[]} */
       let refs = args.vizzes ?? [];
       /** @type {GraphNode | undefined} */
       let question;

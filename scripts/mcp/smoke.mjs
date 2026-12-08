@@ -50,7 +50,7 @@ try {
   expect('get_viz by address and rough name', !read.isError && images(read) === 2 && texts(read).includes('"a": 4'), texts(read));
   const ambiguous = await tool('get_viz', { vizzes: [{ viz: 'kspace' }] });
   expect('an ambiguous name lists candidates', ambiguous.isError && texts(ambiguous).includes('kspace-filling'), texts(ambiguous));
-  const preview = await tool('preview', { vizzes: [{ viz: 'bezier', values: { t: 0.9 } }], size: 'large' });
+  const preview = await tool('preview', { vizzes: [{ viz: 'bezier', values: 't=0.9' }], size: 'large' });
   expect('preview', !preview.isError && images(preview) === 1, texts(preview));
 
   const started = await tool('new_draft', { title: 'Smoke copy of MSE', insight: 'Mean squared error averages the squared misses, so one big miss outweighs several small ones.', model: 'smoke' });

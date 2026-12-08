@@ -70,7 +70,10 @@ async function main() {
       return response.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(html);
     }
     if (url.pathname !== prefix) return response.writeHead(404).end();
-    if (request.method !== 'POST') return response.writeHead(405, { allow: 'POST' }).end();
+    if (request.method !== 'POST') {
+      console.log(`mcp: ${request.method} ${request.headers.accept ?? ''} → 405 (no server stream; that is fine)`);
+      return response.writeHead(405, { allow: 'POST' }).end();
+    }
 
     let body = '';
     for await (const chunk of request) body += chunk;
@@ -83,6 +86,11 @@ async function main() {
       uri: viewUri, name: 'Vizzes', mimeType: 'text/html;profile=mcp-app',
       _meta: { ui: { csp: { frameDomains: [origin] }, prefersBorder: true } },
     };
+    // One line per request, so a chat that connects but never calls a tool shows up.
+    try {
+      const { method, params } = JSON.parse(body);
+      if (method !== 'tools/call' && method !== 'ping') console.log(`mcp ${client}: ${method}${method === 'initialize' ? ` (${params?.clientInfo?.name ?? '?'} ${params?.protocolVersion ?? ''})` : ''}`);
+    } catch { /* logged by the answer */ }
     const answer = await handle(body, {
       name: 'viz.theadoc', version: '1', instructions, tools,
       callTool: (name, args) => {
