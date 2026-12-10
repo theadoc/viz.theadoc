@@ -3,14 +3,32 @@ tags: [computing, networks, hardware, language models]
 steps:
   - viz: text-to-tokens
     say: Before your question leaves the browser, it is cut into tokens, numbered pieces of text from a fixed list.
+  - viz: request-as-json
+    say: The browser sends it together with the whole chat so far, because the server keeps no memory of you between messages.
   - viz: packets-and-acks
     say: The request crosses the internet in numbered packets. Some get lost on the way and are simply sent again.
+  - viz: shared-secret-colours
+    say: Nobody on the way can read it, because your browser and the server first agreed on a secret key in public.
+  - viz: latency-budget
+    say: Yet the trip itself is the quick part. Most of the wait is the model writing.
+  - viz: batching-requests
+    say: In the data centre, one GPU writes for many people at once.
   - viz: matmul-tiles
-    say: In the data centre a GPU runs the model, which is mostly multiplying large matrices, tile by tile.
+    say: Writing is mostly multiplying large matrices, which the GPU does tile by tile.
+  - viz: memory-wall
+    say: Even so, while writing it mostly waits for numbers to arrive from memory.
+  - viz: transistor-switch
+    say: All of this runs on billions of transistors, each a tiny switch.
   - viz: tunneling-leak
-    say: Its transistors are so small that quantum mechanics shows through, and electrons leak where they shouldn't.
+    say: They are so small that quantum mechanics shows through, and electrons leak where they shouldn't.
+  - viz: embedding-space
+    say: What the arithmetic computes starts with each token turned into a point, where meanings lie close together.
+  - viz: attention-weights
+    say: Each token then gathers meaning from the tokens before it.
   - viz: next-token-softmax
-    say: All that arithmetic ends in a score for every possible next token. At temperature 0 the top one always wins.
+    say: It all ends in a score for every possible next token. At temperature 0 the top one always wins.
     params: { temperature: 0 }
+  - viz: token-tree
+    say: One token is drawn, added to the text, and the whole step runs again, until the answer is done.
   - viz: glyph-raster
-    say: The chosen tokens travel back, and your screen draws each letter from curves, pixel by pixel.
+    say: The tokens travel back the way your question came, and your screen draws each letter from curves, pixel by pixel.

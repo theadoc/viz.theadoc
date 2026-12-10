@@ -69,7 +69,7 @@ An arrow → B reads "leads to B", ← B "builds on B". To add a viz, see doc/co
 | what-does-an-integral-measure | What does an integral measure? | → area-under-curve |
 | what-does-linear-regression-do | What does linear regression do? | → linear-regression, → squared-errors, → mse, → multiple-regression-plane, → what-goes-wrong-when-two-predictors-overlap |
 | what-goes-wrong-when-two-predictors-overlap | What goes wrong when two predictors overlap? | → redundant-error-valley, → coefficient-instability, → error-tilt, → covariance-eigenvectors, → multiple-regression-plane |
-| what-happens-when-you-ask-chatgpt-a-question | What happens when you ask ChatGPT a question? | 1. text-to-tokens, 2. packets-and-acks, 3. matmul-tiles, 4. tunneling-leak, 5. next-token-softmax, 6. glyph-raster |
+| what-happens-when-you-ask-chatgpt-a-question | What happens when you ask ChatGPT a question? | 1. text-to-tokens, 2. request-as-json, 3. packets-and-acks, 4. shared-secret-colours, 5. latency-budget, 6. batching-requests, 7. matmul-tiles, 8. memory-wall, 9. transistor-switch, 10. tunneling-leak, 11. embedding-space, 12. attention-weights, 13. next-token-softmax, 14. token-tree, 15. glyph-raster |
 | what-is-an-eigenvector | What is an eigenvector? | → eigenvectors, → covariance-eigenvectors |
 | why-does-a-battery-sag-under-load | Why does a battery's voltage sag under load? | → internal-resistance |
 
