@@ -1,0 +1,6 @@
+.barrier { fill: var(--tint); stroke: var(--line); }
+.wave { fill: none; stroke: var(--cool); stroke-width: 2.5; }
+.axis { stroke: var(--line); }
+.curve { fill: none; stroke: var(--warm); stroke-width: 2; }
+.dot { fill: var(--warm); }
+.label, .tick { font: 11px system-ui, sans-serif; fill: var(--muted); }

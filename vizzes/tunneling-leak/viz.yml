@@ -1,0 +1,9 @@
+title: Tunnelling through a thin barrier
+insight: Below a few nanometres, electrons tunnel through a barrier they could not cross, so tiny transistors leak even when off.
+tags: [physics, quantum mechanics, semiconductors]
+params:
+  width: { type: number, label: Barrier width, min: 0.3, max: 4, step: 0.1, default: 1.2, unit: nm }
+  height: { type: number, label: Barrier height, min: 0.5, max: 4, step: 0.1, default: 3.1, unit: eV }
+presets:
+  - { label: Thick 4 nm oxide, values: { width: 4 } }
+  - { label: Today's 1 nm oxide, values: { width: 1 } }

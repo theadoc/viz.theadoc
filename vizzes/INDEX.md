@@ -42,6 +42,7 @@ An arrow → B reads "leads to B", ← B "builds on B". To add a viz, see doc/co
 | squared-errors | Squared error | A squared error is the area of a square whose side is the gap between a value and the truth. | statistics, squared error | a:number, b:number, c:number | lib/drag | → linear-regression, → mse |
 | text-to-tokens | Text to tokens | The model never sees your letters, only a short list of token numbers from a fixed vocabulary. | computing, language models, tokenization | text:choice, merges:number |  |  |
 | time-frequency-domain | Time and frequency domain | A signal over time and its spectrum of frequencies are two views of the same sum of sine waves. | signal processing, Fourier analysis, waves, frequency | view:choice, sum:toggle, amplitude1:number, frequency1:number, phase1:number, amplitude2:number, frequency2:number, phase2:number, amplitude3:number, frequency3:number, phase3:number | three | → frequency-encoding, → kspace-centre-edge |
+| tunneling-leak | Tunnelling through a thin barrier | Below a few nanometres, electrons tunnel through a barrier they could not cross, so tiny transistors leak even when off. | physics, quantum mechanics, semiconductors | width:number, height:number |  |  |
 
 ## Questions
 
