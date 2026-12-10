@@ -1,0 +1,20 @@
+<svg id="plot" class="fill" viewBox="0 0 640 360" role="img" aria-label="You and the server each mix a public colour with a secret one, swap the mixes in public, and add their own secret again to reach the same colour">
+  <text class="who" x="110" y="24" text-anchor="middle">you</text>
+  <text class="who" x="530" y="24" text-anchor="middle">server</text>
+  <text class="who" x="320" y="24" text-anchor="middle">public</text>
+  <circle id="base" cx="320" cy="64" r="24"/>
+  <circle id="your-secret" class="secret" cx="110" cy="64" r="24"/>
+  <circle id="their-secret" class="secret" cx="530" cy="64" r="24"/>
+  <circle id="your-mix" cx="110" cy="150" r="24"/>
+  <circle id="their-mix" cx="530" cy="150" r="24"/>
+  <path class="wire" d="M 140 150 L 500 150"/>
+  <circle id="seen-yours" cx="290" cy="150" r="18"/>
+  <circle id="seen-theirs" cx="350" cy="150" r="18"/>
+  <text class="who" x="320" y="196" text-anchor="middle">spy sees</text>
+  <circle id="your-shared" cx="110" cy="260" r="32"/>
+  <circle id="their-shared" cx="530" cy="260" r="32"/>
+  <circle id="spy-guess" cx="320" cy="260" r="24"/>
+  <text class="who" x="320" y="306" text-anchor="middle">spy's best mix</text>
+  <path class="arrow" d="M 110 92 L 110 122 M 530 92 L 530 122 M 140 175 L 500 235 M 500 175 L 140 235"/>
+</svg>
+<p class="readout"><b>same secret</b> ✓</p>

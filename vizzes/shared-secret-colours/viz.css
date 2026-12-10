@@ -1,0 +1,5 @@
+.who { font: 600 13px system-ui, sans-serif; fill: var(--ink); }
+circle { stroke: var(--ink); stroke-width: 1.5; }
+.secret { stroke-dasharray: 4 3; }
+.wire { stroke: var(--line); stroke-width: 6; }
+.arrow { stroke: var(--muted); stroke-dasharray: 3 4; fill: none; }

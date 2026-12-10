@@ -1,0 +1,20 @@
+title: A secret agreed in public
+insight: Two strangers agree on a secret in full view of a spy, because mixing colours is easy and unmixing them is hard.
+tags: [computing, cryptography, networks]
+params:
+  yours:
+    type: choice
+    label: Your secret
+    default: red
+    options:
+      - { value: red, label: Red }
+      - { value: blue, label: Blue }
+      - { value: green, label: Green }
+  theirs:
+    type: choice
+    label: Server's secret
+    default: teal
+    options:
+      - { value: teal, label: Teal }
+      - { value: purple, label: Purple }
+      - { value: orange, label: Orange }
