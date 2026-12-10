@@ -1,0 +1,7 @@
+.prompt { font: 600 14px system-ui, sans-serif; fill: var(--ink); }
+.word { font: 14px system-ui, sans-serif; fill: var(--muted); cursor: pointer; }
+.word.chosen { fill: var(--ink); font-weight: 600; }
+.chance { fill: var(--tint); }
+.chance.chosen { fill: var(--warm); opacity: .35; }
+.link { stroke: var(--warm); stroke-width: 2; fill: none; }
+.pick { fill: transparent; cursor: pointer; }

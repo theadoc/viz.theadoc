@@ -1,4 +1,5 @@
 import { viz } from 'viz';
+import { chances, draw } from '../../lib/llm/index.mjs';
 import { random } from '../../lib/random/index.mjs';
 
 // Scores (logits) a model might give the next word. Softmax at temperature τ
@@ -9,14 +10,6 @@ const DRAWS = 50, ROW = 36, WIDTH = 440, svg = 'http://www.w3.org/2000/svg';
 const bars = /** @type {SVGGElement} */ (document.querySelector('#bars'));
 const top = /** @type {HTMLOutputElement} */ (document.querySelector('#top'));
 
-/** @param {number} temperature */
-function chances(temperature) {
-  if (temperature === 0) return words.map((_, i) => (i === 0 ? 1 : 0));
-  const weights = words.map(([, score]) => Math.exp((Number(score) - 5) / temperature));
-  const total = weights.reduce((a, b) => a + b, 0);
-  return weights.map(w => w / total);
-}
-
 /** @param {string} name @param {Record<string, string | number>} attributes */
 function add(name, attributes) {
   const element = document.createElementNS(svg, name);
@@ -26,13 +19,11 @@ function add(name, attributes) {
 }
 
 viz.subscribe(values => {
-  const p = chances(Number(values.temperature));
+  const p = chances(words.map(([, score]) => Number(score)), Number(values.temperature));
   const next = random(Number(values.sample));
   const counts = words.map(() => 0);
   for (let d = 0; d < DRAWS; d++) {
-    let r = next(), i = 0;
-    while (i < p.length - 1 && r >= p[i]) r -= p[i++];
-    counts[i]++;
+    counts[draw(p, next())]++;
   }
   bars.replaceChildren();
   words.forEach(([word], i) => {
