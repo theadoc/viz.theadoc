@@ -1,0 +1,19 @@
+title: Letters from curves to pixels
+insight: A letter on screen is a few Bézier curves, filled pixel by pixel, with edge pixels shaded by how much of them the shape covers.
+tags: [computing, computer graphics, fonts]
+params:
+  glyph:
+    type: choice
+    label: Letter
+    default: o
+    options:
+      - { value: o, label: o }
+      - { value: D, label: D }
+      - { value: C, label: C }
+  pixels: { type: number, label: Pixels across, min: 6, max: 40, step: 1, default: 14 }
+  smooth: { type: toggle, label: Shade by coverage, default: true }
+presets:
+  - { label: Tiny and blocky, values: { pixels: 8, smooth: false } }
+  - { label: Tiny but smooth, values: { pixels: 8, smooth: true } }
+links:
+  - { to: bezier, direction: back }
