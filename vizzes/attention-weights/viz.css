@@ -1,0 +1,5 @@
+.word { font: 15px system-ui, sans-serif; fill: var(--muted); cursor: pointer; }
+.word.earlier { fill: var(--ink); }
+.word.chosen { fill: var(--warm); font-weight: 600; }
+.arc { fill: none; stroke: var(--warm); stroke-linecap: round; }
+.weight { fill: var(--warm); }

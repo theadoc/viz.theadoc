@@ -1,0 +1,26 @@
+title: Where each token looks
+insight: Each token gathers meaning from earlier tokens by weights it computes for every pair, so "it" can find the animal it means.
+tags: [computing, language models, attention]
+params:
+  token:
+    type: choice
+    label: Token
+    default: it
+    options:
+      - { value: it, label: it }
+      - { value: tired, label: tired }
+      - { value: cross, label: cross }
+      - { value: street, label: street }
+  head:
+    type: choice
+    label: Head
+    default: meaning
+    options:
+      - { value: meaning, label: Meaning }
+      - { value: previous, label: Previous token }
+      - { value: first, label: First token }
+presets:
+  - { label: What "tired" looks at, values: { token: tired, head: meaning } }
+links:
+  - { to: embedding-space, direction: back }
+  - { to: next-token-softmax }
