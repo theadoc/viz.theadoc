@@ -1,0 +1,8 @@
+title: The whole chat, every time
+insight: Every message sends the whole conversation again, because the server remembers nothing between requests.
+tags: [computing, networks, language models]
+params:
+  turns: { type: number, label: Your messages so far, min: 1, max: 10, step: 1, default: 3 }
+presets:
+  - { label: First message, values: { turns: 1 } }
+  - { label: Long chat, values: { turns: 10 } }

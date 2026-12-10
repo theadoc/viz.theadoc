@@ -1,0 +1,8 @@
+.head { font: 600 12px system-ui, sans-serif; fill: var(--muted); }
+.you { fill: var(--cool); }
+.model { fill: var(--tint); stroke: var(--line); }
+.system { fill: var(--line); }
+.new { stroke: var(--warm); stroke-width: 2.5; }
+.bar { fill: var(--tint); stroke: var(--line); }
+.bar.current { fill: var(--warm); stroke: none; }
+.tick { font: 11px system-ui, sans-serif; fill: var(--muted); }
