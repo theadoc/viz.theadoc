@@ -1,0 +1,10 @@
+title: Packets and acknowledgements
+insight: TCP numbers its packets and resends whatever isn't acknowledged, so a lossy network makes a request slower but never wrong.
+tags: [computing, networks, tcp]
+params:
+  loss: { type: number, label: Packets lost, min: 0, max: 50, step: 5, default: 20, unit: '%' }
+  latency: { type: number, label: One-way delay, min: 10, max: 120, step: 10, default: 40, unit: ms }
+  sample: { type: number, label: Sample, min: 1, max: 20, step: 1, default: 9 }
+presets:
+  - { label: Clean line, values: { loss: 0 } }
+  - { label: Bad Wi-Fi, values: { loss: 40 } }

@@ -1,0 +1,10 @@
+.end { font: 600 14px system-ui, sans-serif; fill: var(--ink); }
+.lane { stroke: var(--line); stroke-width: 3; }
+.packet { stroke: var(--cool); stroke-width: 2; }
+.packet.lost { stroke: var(--error); stroke-dasharray: 2 3; }
+.ack { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.cross { stroke: var(--error); stroke-width: 2.5; }
+.number { font: 11px ui-monospace, monospace; fill: var(--muted); }
+.slot { fill: var(--tint); stroke: var(--line); }
+.slot.filled { fill: var(--cool); }
+.slot-number { font: 10px ui-monospace, monospace; fill: white; }
