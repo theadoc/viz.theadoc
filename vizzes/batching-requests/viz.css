@@ -1,0 +1,10 @@
+.total { fill: none; stroke: var(--warm); stroke-width: 2.5; }
+.each { fill: none; stroke: var(--cool); stroke-width: 2.5; }
+.total-dot { fill: var(--warm); }
+.each-dot { fill: var(--cool); }
+.axis { stroke: var(--line); }
+.now { stroke: var(--muted); stroke-dasharray: 3 3; }
+.label, .tick { font: 11px system-ui, sans-serif; fill: var(--muted); }
+.name { font: 600 12px system-ui, sans-serif; }
+.total-name { fill: var(--warm); }
+.each-name { fill: var(--cool); }

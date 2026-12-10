@@ -1,0 +1,8 @@
+title: Serving many users at once
+insight: A GPU serves many users at once, because reading the model's weights costs the same for one request as for many.
+tags: [computing, gpu, language models]
+params:
+  batch: { type: number, label: Users at once, min: 1, max: 512, step: 1, default: 8 }
+presets:
+  - { label: One user, values: { batch: 1 } }
+  - { label: Full GPU, values: { batch: 512 } }

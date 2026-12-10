@@ -1,0 +1,17 @@
+<svg id="plot" class="fill" viewBox="0 0 640 360" role="img" aria-label="Tokens per second for each user and for all users together, against how many users share the GPU">
+  <g transform="translate(70 30)">
+    <path id="total" class="total"/>
+    <path id="each" class="each"/>
+    <line class="axis" x1="0" y1="260" x2="450" y2="260"/>
+    <line class="axis" x1="0" y1="0" x2="0" y2="260"/>
+    <g id="ticks"></g>
+    <line id="now" class="now" y1="0" y2="260"/>
+    <circle id="total-dot" class="total-dot" r="6"/>
+    <circle id="each-dot" class="each-dot" r="6"/>
+    <text class="label" x="225" y="294" text-anchor="middle">users at once</text>
+    <text class="label" x="-50" y="-12">tokens/s</text>
+    <text id="total-name" class="name total-name" x="460">all users</text>
+    <text id="each-name" class="name each-name" x="460">each user</text>
+  </g>
+</svg>
+<p class="readout"><b>each</b> <output id="each-value"></output> · <b>all</b> <output id="total-value"></output> tokens/s</p>
