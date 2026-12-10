@@ -1,0 +1,5 @@
+.prompt { font: 600 18px system-ui, sans-serif; fill: var(--ink); }
+.word { font: 14px system-ui, sans-serif; fill: var(--ink); }
+.bar { fill: var(--tint); stroke: var(--cool); }
+.percent { font: 11px ui-monospace, monospace; fill: var(--muted); }
+.draw { fill: var(--warm); }
