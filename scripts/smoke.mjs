@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises';
 import { launch, serve } from './serve.mjs';
 import { vizChecker } from './viz-check.mjs';
 
-const { questionView } = await import('../app/graph.ts');
+const { questionSteps, questionView } = await import('../app/graph.ts');
 
 const dist = new URL('../dist/', import.meta.url);
 const { origin, close } = await serve();
@@ -103,7 +103,7 @@ async function checkHost(page) {
   await page.goto(`${origin}/#/n/mse`);
   await page.waitForURL(url => url.pathname === '/map/');
 
-  // The index lists every question, and each question's page draws its graph.
+  // The index lists every question, and each question's page draws its graph or its steps.
   const questions = graph.nodes.filter(node => node.kind === 'question');
   await page.goto(`${origin}/`);
   for (const question of questions) {
@@ -121,6 +121,23 @@ async function checkHost(page) {
   for (const question of questions) {
     await page.goto(`${origin}/q/${question.id}/`);
     if (await page.locator('h1').textContent() !== question.title) problems.push(`/q/${question.id}/ has the wrong h1`);
+    // A question told in steps: each step mounts its viz as it scrolls into view,
+    // and steps far away let theirs go.
+    const steps = questionSteps(graph, question.id);
+    if (steps.length) {
+      for (const [index, { viz }] of steps.entries()) {
+        const step = page.locator(`#step-${index + 1}`);
+        await step.scrollIntoViewIfNeeded();
+        try {
+          await step.locator(`iframe[title="${viz.title}"]`).waitFor({ timeout: 5000 });
+        } catch {
+          problems.push(`/q/${question.id}/ does not mount step ${index + 1}, ${viz.id}`);
+        }
+      }
+      const live = await page.locator('.steps iframe').count();
+      if (steps.length > 4 && live > 4) problems.push(`/q/${question.id}/ keeps ${live} frames alive at its last step`);
+      continue;
+    }
     // Its answers in full; the question itself is the heading, not a node.
     for (const answer of questionView(graph, question.id).answers) {
       try {

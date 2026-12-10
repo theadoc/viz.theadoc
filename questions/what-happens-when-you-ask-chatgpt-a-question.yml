@@ -1,0 +1,16 @@
+title: What happens when you ask ChatGPT a question?
+tags: [computing, networks, hardware, language models]
+steps:
+  - viz: text-to-tokens
+    say: Before your question leaves the browser, it is cut into tokens, numbered pieces of text from a fixed list.
+  - viz: packets-and-acks
+    say: The request crosses the internet in numbered packets. Some get lost on the way and are simply sent again.
+  - viz: matmul-tiles
+    say: In the data centre a GPU runs the model, which is mostly multiplying large matrices, tile by tile.
+  - viz: tunneling-leak
+    say: Its transistors are so small that quantum mechanics shows through, and electrons leak where they shouldn't.
+  - viz: next-token-softmax
+    say: All that arithmetic ends in a score for every possible next token. At temperature 0 the top one always wins.
+    params: { temperature: 0 }
+  - viz: glyph-raster
+    say: The chosen tokens travel back, and your screen draws each letter from curves, pixel by pixel.
