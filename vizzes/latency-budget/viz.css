@@ -1,0 +1,2 @@
+.first { stroke: var(--ink); stroke-dasharray: 4 3; }
+.mark, .key { font: 12px system-ui, sans-serif; fill: var(--ink); }

@@ -1,0 +1,9 @@
+title: Where the wait goes
+insight: Of the wait for an answer, distance costs milliseconds and writing the answer costs most of the rest.
+tags: [computing, networks, language models]
+params:
+  distance: { type: number, label: Distance to the data centre, min: 100, max: 15000, step: 100, default: 6000, unit: km }
+  answer: { type: number, label: Answer length, min: 20, max: 1000, step: 20, default: 300, unit: tokens }
+presets:
+  - { label: Next door, values: { distance: 100 } }
+  - { label: Other side of the world, values: { distance: 15000 } }
