@@ -1,0 +1,64 @@
+---
+// A question told in order: each step's words, then its viz. The words are
+// plain HTML; the vizzes mount as they come near (app/StepViz.tsx). With
+// ?preview the first three steps stand side by side, for the index picture.
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { StepViz } from '../../app/StepViz.tsx';
+import type { questionSteps } from '../../app/graph.ts';
+
+interface Props { steps: ReturnType<typeof questionSteps> }
+const { steps } = Astro.props;
+const markdown = await createMarkdownProcessor();
+const said = await Promise.all(steps.map(async step => step.say && (await markdown.render(step.say)).code));
+---
+<div class="steps absolute inset-0 overflow-y-auto scroll-smooth" data-steps={Math.min(3, steps.length)}>
+  <nav class="step-rail" aria-label="Steps">
+    {steps.map((_, index) => <a href={`#step-${index + 1}`}>{index + 1}</a>)}
+  </nav>
+  <ol class="m-0 grid list-none gap-16 p-0 py-8">
+    {steps.map(({ viz, values }, index) => (
+      <li id={`step-${index + 1}`} class="step mx-auto grid w-full max-w-6xl gap-3 px-6">
+        <div class="step-words">
+          <h2 class="m-0 text-lg font-semibold">
+            <span class="mr-2 text-muted">{index + 1}</span>{viz.title}
+          </h2>
+          {said[index] && <div class="step-say mt-1" set:html={said[index]} />}
+          <p class="m-0 mt-1 text-sm text-muted">{viz.insight}</p>
+        </div>
+        <StepViz client:only="react" viz={viz} values={values} inPreview={index < 3} />
+      </li>
+    ))}
+  </ol>
+</div>
+<script>
+  // j/k and the arrow keys move between steps; the rail marks the step in view.
+  const root = document.querySelector<HTMLElement>('.steps')!;
+  const steps = [...root.querySelectorAll<HTMLElement>('.step')];
+  const links = [...root.querySelectorAll<HTMLAnchorElement>('.step-rail a')];
+  let current = 0;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      current = steps.indexOf(entry.target as HTMLElement);
+      links.forEach((link, index) => link.toggleAttribute('aria-current', index === current));
+    }
+  }, { root, rootMargin: '-45% 0px -45% 0px' });
+  steps.forEach(step => observer.observe(step));
+  addEventListener('keydown', event => {
+    if (event.target instanceof HTMLElement && event.target.closest('input, select, textarea, iframe')) return;
+    const move = { j: 1, ArrowDown: 1, k: -1, ArrowUp: -1 }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    current = Math.max(0, Math.min(steps.length - 1, current + move));
+    steps[current].scrollIntoView();
+  });
+  // For the preview picture: ready once the steps shown have drawn.
+  if (document.documentElement.classList.contains('preview')) {
+    const seen = new Set<MessageEventSource>();
+    addEventListener('message', event => {
+      if (!event.source || !['viz:ready', 'viz:failed'].includes(event.data?.type)) return;
+      seen.add(event.source);
+      if (seen.size >= Number(root.dataset.steps)) root.dataset.ready = '';
+    });
+  }
+</script>

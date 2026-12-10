@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { VizNode } from './graph.ts';
 import { ParamForm } from './ParamForm.tsx';
-import { toQuery } from './params.ts';
+import { toQuery, type Values } from './params.ts';
 import { createStore, StoreContext, useStore, useValues } from './store.ts';
 import { VizFrame } from './VizFrame.tsx';
 
@@ -14,14 +14,26 @@ type Props = {
   frameSrc?: string;
   /** Keep the values in the address. Off when a page shows more than one viz. */
   syncAddress?: boolean;
+  /** Values to start from in place of the defaults. */
+  initial?: Values;
+  /** Show a link to the viz's own page with the current values. */
+  openAlone?: boolean;
 };
 
-export function VizPage({ viz, frameSrc, syncAddress = true }: Props) {
-  const store = useMemo(() => createStore([viz]), [viz]);
-  return <StoreContext value={store}><Live viz={viz} frameSrc={frameSrc} syncAddress={syncAddress} /></StoreContext>;
+export function VizPage({ viz, frameSrc, syncAddress = true, initial, openAlone = false }: Props) {
+  const store = useMemo(() => {
+    const created = createStore([viz]);
+    if (initial) created.set(viz.id, initial);
+    return created;
+  }, [viz, initial]);
+  return (
+    <StoreContext value={store}>
+      <Live viz={viz} frameSrc={frameSrc} syncAddress={syncAddress} openAlone={openAlone} />
+    </StoreContext>
+  );
 }
 
-function Live({ viz, frameSrc, syncAddress }: Required<Pick<Props, 'viz' | 'syncAddress'>> & Pick<Props, 'frameSrc'>) {
+function Live({ viz, frameSrc, syncAddress, openAlone }: Required<Pick<Props, 'viz' | 'syncAddress' | 'openAlone'>> & Pick<Props, 'frameSrc'>) {
   const store = useStore();
   const values = useValues(viz.id);
   const applied = useRef(false);
@@ -40,6 +52,11 @@ function Live({ viz, frameSrc, syncAddress }: Required<Pick<Props, 'viz' | 'sync
     <div className="viz-page">
       <VizFrame viz={viz} values={values} onSet={set} frameSrc={frameSrc} />
       <ParamForm viz={viz} values={values} onChange={set} />
+      {openAlone && (
+        <a className="text-sm text-accent" href={`/v/${viz.id}/${toQuery(viz.params, values) ? `?${toQuery(viz.params, values)}` : ''}`}>
+          Open alone
+        </a>
+      )}
     </div>
   );
 }
