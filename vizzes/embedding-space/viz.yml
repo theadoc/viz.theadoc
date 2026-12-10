@@ -1,0 +1,24 @@
+title: Words as points
+insight: Each token becomes a point in a space where related meanings lie close together and relations become directions.
+tags: [computing, language models, geometry]
+params:
+  word:
+    type: choice
+    label: Word
+    default: cat
+    options:
+      - { value: cat, label: cat }
+      - { value: pizza, label: pizza }
+      - { value: king, label: king }
+      - { value: Paris, label: Paris }
+      - { value: run, label: run }
+  offsets:
+    type: choice
+    label: Directions
+    default: none
+    options:
+      - { value: none, label: None }
+      - { value: gender, label: man → woman }
+      - { value: capital, label: city → country }
+presets:
+  - { label: king − man + woman, values: { word: king, offsets: gender } }
