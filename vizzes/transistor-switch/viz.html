@@ -1,0 +1,21 @@
+<svg id="plot" class="fill" viewBox="0 0 640 360" role="img" aria-label="Cross-section of a transistor with electrons gathering under the gate, and current against gate voltage">
+  <rect class="body" x="30" y="120" width="380" height="200"/>
+  <rect class="well" x="30" y="120" width="110" height="70" rx="8"/>
+  <rect class="well" x="300" y="120" width="110" height="70" rx="8"/>
+  <rect class="oxide" x="140" y="104" width="160" height="16"/>
+  <rect id="gate" class="gate" x="140" y="70" width="160" height="34"/>
+  <text class="name" x="85" y="160" text-anchor="middle">source</text>
+  <text class="name" x="355" y="160" text-anchor="middle">drain</text>
+  <text class="name light" x="220" y="92" text-anchor="middle">gate</text>
+  <g id="electrons"></g>
+  <g transform="translate(460 60)">
+    <path id="curve" class="curve"/>
+    <line class="axis" x1="0" y1="220" x2="150" y2="220"/>
+    <line class="axis" x1="0" y1="0" x2="0" y2="220"/>
+    <line id="threshold" class="threshold" y1="0" y2="220"/>
+    <circle id="dot" class="dot" r="5"/>
+    <text class="tick" x="75" y="240" text-anchor="middle">gate (V)</text>
+    <text class="tick" x="-8" y="-8">current (log)</text>
+  </g>
+</svg>
+<p class="readout"><b>current</b> <output id="current"></output></p>

@@ -1,0 +1,13 @@
+.body { fill: #f3efe6; stroke: var(--line); }
+.well { fill: #dde8f3; stroke: var(--line); }
+.oxide { fill: #f6f6f6; stroke: var(--line); }
+.gate { fill: var(--muted); }
+.gate.on { fill: var(--warm); }
+.name { font: 13px system-ui, sans-serif; fill: var(--ink); }
+.name.light { fill: white; }
+.electron { fill: var(--cool); }
+.axis { stroke: var(--line); }
+.curve { fill: none; stroke: var(--warm); stroke-width: 2; }
+.threshold { stroke: var(--muted); stroke-dasharray: 3 3; }
+.dot { fill: var(--warm); }
+.tick { font: 11px system-ui, sans-serif; fill: var(--muted); }
