@@ -1,0 +1,7 @@
+.side.memory { fill: var(--tint); }
+.roof { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.axis { stroke: var(--line); }
+.drop { stroke: var(--warm); stroke-dasharray: 3 3; }
+.dot { fill: var(--warm); }
+.label, .tick { font: 11px system-ui, sans-serif; fill: var(--muted); }
+.zone { font: 600 12px system-ui, sans-serif; fill: var(--muted); }

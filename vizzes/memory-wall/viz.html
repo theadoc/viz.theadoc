@@ -1,0 +1,16 @@
+<svg id="plot" class="fill" viewBox="0 0 640 360" role="img" aria-label="Roofline: how fast a GPU computes against operations per byte read from memory">
+  <g transform="translate(70 20)">
+    <rect id="memory-side" class="side memory" y="0" height="280"/>
+    <path id="roof" class="roof"/>
+    <line class="axis" x1="0" y1="280" x2="540" y2="280"/>
+    <line class="axis" x1="0" y1="0" x2="0" y2="280"/>
+    <g id="ticks"></g>
+    <line id="drop" class="drop"/>
+    <circle id="dot" class="dot" r="7"/>
+    <text class="label" x="270" y="316" text-anchor="middle">operations per byte read</text>
+    <text class="label" x="-50" y="-6">TFLOP/s</text>
+    <text id="memory-label" class="zone" y="20">waiting for memory</text>
+    <text id="compute-label" class="zone" y="20">computing</text>
+  </g>
+</svg>
+<p class="readout"><b>speed</b> <output id="speed"></output> <b>of</b> 1000 TFLOP/s</p>
