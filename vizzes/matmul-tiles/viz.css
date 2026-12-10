@@ -1,0 +1,8 @@
+.name { font: 600 14px system-ui, sans-serif; fill: var(--ink); }
+.cell { stroke: white; stroke-width: 0.5; }
+.pick { cursor: pointer; }
+.strip { fill: none; stroke: var(--warm); stroke-width: 2; }
+.room { fill: none; stroke: var(--ink); stroke-dasharray: 4 3; }
+.need { fill: var(--cool); }
+.need.over { fill: var(--error); }
+.label { font: 12px system-ui, sans-serif; fill: var(--muted); }

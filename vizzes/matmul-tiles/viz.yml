@@ -1,0 +1,17 @@
+title: Matrix multiply in tiles
+insight: A GPU multiplies matrices in tiles, so each number is fetched from slow memory once per tile and reused across it.
+tags: [computing, gpu, linear algebra]
+params:
+  tile:
+    type: choice
+    label: Tile size
+    default: '4'
+    options:
+      - { value: '1', label: '1' }
+      - { value: '2', label: '2' }
+      - { value: '4', label: '4' }
+      - { value: '8', label: '8' }
+      - { value: '16', label: '16' }
+presets:
+  - { label: No tiles, values: { tile: '1' } }
+  - { label: Too big to fit, values: { tile: '16' } }
