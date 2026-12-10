@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { around, edgesOf, filterEdges, neighbourhood, problems, questionScene, questionView, subgraph, type GraphNode } from './graph.ts';
+import { around, edgesOf, filterEdges, neighbourhood, problems, questionScene, questionSteps, questionView, subgraph, type GraphNode } from './graph.ts';
 
 const question = (id: string, links: GraphNode['links'] = []): GraphNode => ({ kind: 'question', id, title: `${id}?`, tags: [], links });
 const viz = (id: string, links: GraphNode['links'] = []): GraphNode => ({
@@ -58,4 +58,32 @@ test('a question leads to its answers and follow-ups, and is led to by its prere
 
   const sub = subgraph(graph, ['q', 'a', 'basis']);
   expect(sub.edges.map(edge => edge.id).sort()).toEqual(['basis->a', 'basis->q', 'q->a']);
+});
+
+const told = (id: string, steps: { viz: string; params?: Record<string, unknown> }[], links: GraphNode['links'] = []): GraphNode =>
+  ({ kind: 'question', id, title: `${id}?`, tags: [], links, steps });
+const knob = (id: string): GraphNode => ({
+  kind: 'viz', id, title: id, insight: `${id}.`, tags: [], presets: [], links: [],
+  params: { t: { type: 'number', label: 't', min: 0, max: 1, step: 0.5, default: 0.5 } },
+});
+
+test('steps are links from the question, and their order makes no edges', () => {
+  const nodes = [told('q', [{ viz: 'a' }, { viz: 'b' }, { viz: 'a' }]), viz('a'), viz('b')];
+  expect(edgesOf(nodes).map(edge => edge.id)).toEqual(['q->a', 'q->b']);
+  expect(problems(nodes)).toEqual([]);
+});
+
+test('problems finds steps to unknown nodes or questions, redundant links and bad values', () => {
+  expect(problems([told('q', [{ viz: 'x' }, { viz: 'p' }]), question('p')]))
+    .toEqual(['q: step 1 shows unknown viz x.', 'q: step 2 shows p, which is not a viz.']);
+  expect(problems([told('q', [{ viz: 'a' }, { viz: 'b' }], [{ to: 'a' }]), viz('a'), viz('b')]))
+    .toEqual(['q: step 1 shows a, which links already name; drop the link.']);
+  expect(problems([told('q', [{ viz: 'k', params: { t: 1, u: 1 } }, { viz: 'k', params: { t: 0.3 } }]), knob('k')]))
+    .toEqual(['q: step 1: k has no parameter u.', "q: step 2: 0.3 is not a valid value of k's t."]);
+});
+
+test('questionSteps gives each step its viz and starting values', () => {
+  const nodes = [told('q', [{ viz: 'k', params: { t: 1 } }, { viz: 'k' }]), knob('k')];
+  const steps = questionSteps({ nodes, edges: edgesOf(nodes) }, 'q');
+  expect(steps.map(step => [step.viz.id, step.values])).toEqual([['k', { t: 1 }], ['k', { t: 0.5 }]]);
 });

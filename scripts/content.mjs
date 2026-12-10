@@ -111,7 +111,7 @@ export async function loadContent() {
     const id = file.slice(0, -'.yml'.length);
     if (!idPattern.test(id)) found.push(`questions/${file}: name the file in lower-case words joined by hyphens.`);
     const data = await readNode('question', new URL(`questions/${file}`, root), found);
-    if (data) nodes.push({ kind: 'question', id, title: data.title, tags: data.tags ?? [], links: data.links ?? [] });
+    if (data) nodes.push({ kind: 'question', id, title: data.title, tags: data.tags ?? [], links: data.links ?? [], ...(data.steps && { steps: data.steps }) });
   }
   found.push(...graphProblems(nodes));
   return { nodes, edges: edgesOf(nodes), libraries, problems: found };

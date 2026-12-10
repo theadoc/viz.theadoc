@@ -22,12 +22,26 @@ Two nodes have at most one edge. Links between the same pair, from either file, 
 
 `npm run check` rejects links to unknown nodes, links to self and a node linking to the same node twice. `app/graph.ts` turns links into edges; the build writes all nodes and edges to `graph.json`.
 
+## Steps
+
+A question can be told in order, for a journey whose vizzes belong together only through it ("What happens when you ask ChatGPT a question?", from the browser through the network and the GPU down to the physics and back):
+
+```yaml
+steps:
+  - viz: text-to-tokens
+    say: Before anything leaves your browser, your text is cut into tokens.
+  - viz: next-token-softmax
+    params: { temperature: 0 }
+```
+
+Each step shows a viz, with `say` (one or two sentences of Markdown) before it and `params` to start it from. The same viz may come twice. The order is the question's own and makes no edges: globally each step is only a link from the question to its viz, so its page lists the question under what it answers. A viz in `steps` is not also named in `links`; `links` hold the rest, such as follow-up questions. `npm run check` rejects steps to unknown nodes or questions, and parameters a viz doesn't declare or values it doesn't accept.
+
 ## Site
 
 Astro builds one static page per address from `graph.json` (`src/pages/`, `src/content.ts`). Each page carries its content as plain HTML, so search engines read it without running anything; the live parts are React islands from `app/`.
 
 - `/`: every question, with a picture of its graph. `scripts/previews.mjs` takes these in headless Chrome from `/q/<id>/?preview` once the pages are built, and takes one again only when the page or one of its frames changed. The same picture is the page's `og:image`.
-- `/q/<id>/`: a question's page, filling the window (`questionView` and `questionScene` in `app/graph.ts`). From top to bottom: a row of the questions and vizzes that lead to it, if any; the question with a button back to `/`; its graph; a row of its follow-up questions, if any. The graph shows the question's answers in full, and the nodes one edge from any of them at half size and faint. A click on a faint node opens it in full, with its own neighbours faint around it; − shrinks it again. The toolbar hides the faint nodes and resets the view.
+- `/q/<id>/`: a question's page, filling the window. A question with steps shows them in order in place of the graph (below) (`questionView` and `questionScene` in `app/graph.ts`). From top to bottom: a row of the questions and vizzes that lead to it, if any; the question with a button back to `/`; its graph; a row of its follow-up questions, if any. The graph shows the question's answers in full, and the nodes one edge from any of them at half size and faint. A click on a faint node opens it in full, with its own neighbours faint around it; − shrinks it again. The toolbar hides the faint nodes and resets the view.
 - `/v/<id>/?…`: one viz with its form, its values in the query, and links to the questions it answers, what it builds on and what it leads to.
 - `/map/#/n/<id>?…`: every node on one canvas, centred on a node, with its values. Old `#/n/` and `#/v/` addresses on `/` lead here and to `/v/<id>/`.
 

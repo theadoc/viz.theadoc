@@ -1,6 +1,7 @@
 // How a chat names a viz or a question: an id, a rough name ("the MSE one"),
 // a page address with values, or a draft key. Pure, so it is tested alone
 // (resolve.test.mjs); scripts/mcp/tools.mjs reads the content and the drafts.
+import { linksOf } from '../../app/graph.ts';
 import { fromQuery } from '../../app/params.ts';
 
 /** @typedef {import('../../app/graph.ts').GraphNode} GraphNode */
@@ -194,8 +195,11 @@ export function find(query, nodes, edges) {
     .slice(0, 12);
   const byId = new Map(nodes.map(node => [node.id, node]));
   /** The nodes an arrow leads to from `id`, in the order its file links them. @param {string} id */
-  const next = id => (byId.get(id)?.links ?? []).map(link => link.to)
-    .filter(to => edges.some(edge => (edge.source === id && edge.target === to) || (edge.arrows === 'both' && edge.target === id && edge.source === to)));
+  const next = id => {
+    const node = byId.get(id);
+    return (node ? linksOf(node) : []).map(link => link.to)
+      .filter(to => edges.some(edge => (edge.source === id && edge.target === to) || (edge.arrows === 'both' && edge.target === id && edge.source === to)));
+  };
   /** The questions that lead to a viz. @param {string} id */
   const askedBy = id => edges.filter(edge => edge.target === id && byId.get(edge.source)?.kind === 'question').map(edge => edge.source);
   return ranked.map(({ node, score }) => ({
@@ -210,6 +214,6 @@ export function catalogLines(nodes) {
     const links = node.links.map(link => `${link.direction && link.direction !== 'forward' ? `${link.direction}:` : ''}${link.to}`).join(' ');
     return node.kind === 'viz'
       ? `viz ${node.id} | ${node.title} | ${node.insight} | tags: ${node.tags.join(', ')}${links ? ` | → ${links}` : ''}`
-      : `question ${node.id} | ${node.title} | tags: ${node.tags.join(', ')}${links ? ` | → ${links}` : ''}`;
+      : `question ${node.id} | ${node.title} | tags: ${node.tags.join(', ')}${node.steps ? ` | steps: ${node.steps.map(step => step.viz).join(' ')}` : ''}${links ? ` | → ${links}` : ''}`;
   }).join('\n');
 }

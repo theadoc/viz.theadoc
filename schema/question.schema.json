@@ -5,10 +5,56 @@
   "description": "questions/<id>.yml: a question a learner might come with. See doc/graph.md.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["title"],
+  "required": [
+    "title"
+  ],
   "properties": {
-    "title": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "\\?$" },
-    "tags": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
-    "links": { "type": "array", "items": { "$ref": "viz.schema.json#/$defs/link" } }
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 80,
+      "pattern": "\\?$"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "viz.schema.json#/$defs/link"
+      }
+    },
+    "steps": {
+      "description": "The question told in order, one viz per step. The order is the question's own: globally each step is a link from the question to its viz. See doc/graph.md.",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "viz"
+        ],
+        "properties": {
+          "viz": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "say": {
+            "description": "What to say before the viz, in one or two sentences of Markdown.",
+            "type": "string",
+            "minLength": 1
+          },
+          "params": {
+            "description": "Values the viz starts from at this step.",
+            "type": "object"
+          }
+        }
+      }
+    }
   }
 }

@@ -67,7 +67,9 @@ export async function catalog() {
   }
   lines.push('', '## Questions', '', row(['id', 'title', 'links']), '|---|---|---|');
   for (const node of nodes) {
-    if (node.kind === 'question') lines.push(row([node.id, node.title, linksOf(node.links)]));
+    if (node.kind !== 'question') continue;
+    const steps = node.steps?.map((step, index) => `${index + 1}. ${step.viz}`).join(', ');
+    lines.push(row([node.id, node.title, [steps, linksOf(node.links)].filter(Boolean).join('; ')]));
   }
   lines.push('', '## lib/', '', 'Shared code a viz imports as `../../lib/<path>`.', '', row(['module', 'summary', 'exports']), '|---|---|---|');
   const libRoot = fileURLToPath(new URL('lib/', root));

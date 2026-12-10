@@ -2,7 +2,7 @@
 // Shared by the host and the build, so it stays free of DOM and Node APIs.
 // See doc/graph.md.
 
-import type { Params, Preset } from './params.ts';
+import { apply, defaults, type Params, type Preset, type Values } from './params.ts';
 
 export const directions = ['forward', 'back', 'both', 'none'] as const;
 export type Direction = typeof directions[number];
@@ -19,7 +19,15 @@ export type VizNode = {
   kind: 'viz'; id: string; title: string; insight: string; tags: string[];
   params: Params; presets: Preset[]; links: Link[];
 };
-export type QuestionNode = { kind: 'question'; id: string; title: string; tags: string[]; links: Link[] };
+/**
+ * One step of a question told in order: a viz, what to say before it, and
+ * values to start it from. The order belongs to the question alone; globally
+ * each step is only a link from the question to its viz.
+ */
+export type Step = { viz: string; say?: string; params?: Record<string, unknown> };
+export type QuestionNode = {
+  kind: 'question'; id: string; title: string; tags: string[]; links: Link[]; steps?: Step[];
+};
 export type GraphNode = VizNode | QuestionNode;
 
 /**
@@ -42,6 +50,14 @@ function edgeOf(from: string, { to, direction = 'forward' }: Link): GraphEdge {
   return { id: `${source}--${target}`, source, target, arrows: direction };
 }
 
+/** A node's links, with a forward link to each viz its steps show. */
+export function linksOf(node: GraphNode): Link[] {
+  if (node.kind !== 'question' || !node.steps) return node.links;
+  const linked = new Set(node.links.map(link => link.to));
+  const steps = [...new Set(node.steps.map(step => step.viz))].filter(viz => !linked.has(viz));
+  return [...node.links, ...steps.map(to => ({ to }))];
+}
+
 /**
  * One edge per pair of nodes. Two links between the same pair, from either
  * file, merge: opposite arrows make `both`, and an arrow beats a plain line.
@@ -49,7 +65,7 @@ function edgeOf(from: string, { to, direction = 'forward' }: Link): GraphEdge {
 export function edgesOf(nodes: GraphNode[]): GraphEdge[] {
   const edges = new Map<string, GraphEdge>();
   for (const node of nodes) {
-    for (const link of node.links) {
+    for (const link of linksOf(node)) {
       const edge = edgeOf(node.id, link);
       const pair = [edge.source, edge.target].sort().join('|');
       const known = edges.get(pair);
@@ -71,6 +87,7 @@ export function edgesOf(nodes: GraphNode[]): GraphEdge[] {
 export function problems(nodes: GraphNode[]): string[] {
   const found: string[] = [];
   const ids = new Set<string>();
+  const byId = new Map(nodes.map(node => [node.id, node]));
   for (const node of nodes) {
     if (ids.has(node.id)) found.push(`${node.id}: two nodes have this id.`);
     ids.add(node.id);
@@ -82,6 +99,26 @@ export function problems(nodes: GraphNode[]): string[] {
       if (link.to === node.id) found.push(`${node.id}: links to itself.`);
       if (seen.has(link.to)) found.push(`${node.id}: links to ${link.to} twice.`);
       seen.add(link.to);
+    }
+    if (node.kind === 'question') found.push(...stepProblems(node, byId));
+  }
+  return found;
+}
+
+function stepProblems(question: QuestionNode, byId: Map<string, GraphNode>) {
+  const found: string[] = [];
+  const linked = new Set(question.links.map(link => link.to));
+  for (const [index, step] of (question.steps ?? []).entries()) {
+    const at = `${question.id}: step ${index + 1}`;
+    const viz = byId.get(step.viz);
+    if (!viz) { found.push(`${at} shows unknown viz ${step.viz}.`); continue; }
+    if (viz.kind !== 'viz') { found.push(`${at} shows ${step.viz}, which is not a viz.`); continue; }
+    if (linked.has(step.viz)) found.push(`${at} shows ${step.viz}, which links already name; drop the link.`);
+    for (const [key, raw] of Object.entries(step.params ?? {})) {
+      if (!viz.params[key]) found.push(`${at}: ${step.viz} has no parameter ${key}.`);
+      else if (apply(viz.params, {}, { [key]: raw })[key] !== raw) {
+        found.push(`${at}: ${JSON.stringify(raw)} is not a valid value of ${step.viz}'s ${key}.`);
+      }
     }
   }
   return found;
@@ -154,4 +191,17 @@ export function subgraph(graph: Graph, ids: Iterable<string>): Graph {
     nodes: graph.nodes.filter(node => keep.has(node.id)),
     edges: graph.edges.filter(edge => keep.has(edge.source) && keep.has(edge.target)),
   };
+}
+
+/** A question's steps in order, each with its viz and the values it starts from. */
+export function questionSteps(graph: Graph, id: string) {
+  const byId = new Map(graph.nodes.map(node => [node.id, node]));
+  const question = byId.get(id);
+  if (question?.kind !== 'question') return [];
+  return (question.steps ?? []).flatMap(step => {
+    const viz = byId.get(step.viz);
+    if (viz?.kind !== 'viz') return [];
+    const values: Values = apply(viz.params, defaults(viz.params), step.params ?? {});
+    return [{ viz, say: step.say, values }];
+  });
 }
