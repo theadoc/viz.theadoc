@@ -1,0 +1,17 @@
+title: Text to tokens
+insight: The model never sees your letters, only a short list of token numbers from a fixed vocabulary.
+tags: [computing, language models, tokenization]
+params:
+  text:
+    type: choice
+    label: Text
+    default: english
+    options:
+      - { value: english, label: English }
+      - { value: german, label: German }
+      - { value: code, label: Code }
+      - { value: emoji, label: Emoji }
+  merges: { type: number, label: Merges learned, min: 0, max: 5000, step: 50, default: 5000 }
+presets:
+  - { label: Raw bytes, values: { merges: 0 } }
+  - { label: A few merges, values: { merges: 250 } }
