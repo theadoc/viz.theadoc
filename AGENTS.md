@@ -40,4 +40,4 @@ To generate vizzes with a local model or from a web chat over MCP, and review th
 
 ## Misc
 
-- Always commit cleanly to main.
+- Always commit cleanly to main. Never create feature branches or leave branches lying around.
